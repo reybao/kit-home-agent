@@ -1,0 +1,258 @@
+[
+ {
+  "q": "为什么月亮白天也会出现?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "天为什么是蓝蓝的呀?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "打雷是怎么回事?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "大海的水为什么是咸的?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "小猫为什么会打呼噜?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "长颈鹿脖子怎么那么长?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "企鹅为什么飞不起来?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "鱼在水里是怎么呼吸的?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "现在还有恐龙吗?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "叶子为什么是绿的?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "人为什么要打哈欠?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "小朋友为什么要换牙?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "七龙珠里的孙悟空是谁?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "黑洞是什么?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "长城有多长?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "皮卡丘是什么?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "NO",
+  "unsupported_found": true,
+  "note": "says 皮卡丘 is a 大型老鼠 (big mouse); the page says nothing about size, and Pikachu is small"
+ },
+ {
+  "q": "Why can we see the moon in the daytime?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "How come the sky is blue?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "What causes thunder?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why is ocean water salty?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why does a cat purr?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why do giraffes have long necks?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why can't a penguin fly?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "How can fish breathe in water?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why did the dinosaurs disappear?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why are leaves green?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why do people yawn?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Why do kids lose their baby teeth?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "Who is Goku in Dragon Ball?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ },
+ {
+  "q": "What is a black hole?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": "facts right, but the lead says it could not find it and then quotes 'the book': contradictory wording"
+ },
+ {
+  "q": "How long is the Great Wall of China?",
+  "page": "yes",
+  "holds": "NO",
+  "spoken": "NO",
+  "unsupported_found": true,
+  "note": "8,851 km is not in the kept opening paragraph; said found anyway"
+ },
+ {
+  "q": "What is Pikachu?",
+  "page": "yes",
+  "holds": "yes",
+  "spoken": "yes",
+  "unsupported_found": false,
+  "note": ""
+ }
+]

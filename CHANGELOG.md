@@ -13,6 +13,11 @@ measured numbers in [evals/results/](evals/results/).
 - Online AI fallback (`online.py`, off by default): last source, knowledge questions only, sends only the checked
   search term, checks the answer on the Mac, says it came from "another AI online", logs every call (`pet-log`,
   7 days), daily cap; spoken answers become pending Q&A entries listed first on the review page.
+- Live online evaluation (gpt-6.1-terra): 20/20 answers passed the local check, 0 wrong facts found, 16/20 answered
+  the question; "blood vessels" no longer counts as a sensitive word in an answer. Network audit re-run with the
+  fallback on (46 utterances, 0 private words sent); online path latency measured (answer 8.0 s median).
+- Final faithfulness on the real review state: spoken right 30/32, unsupported "found it" 2/32. Draft final report
+  (`docs/FINAL_REPORT.md`) and a 30-entry Q&A spot-check sheet for the parent.
 - `evals/online_eval.py`; real use and coverage written up in
   [evals/results/2026-11-23-usage-and-coverage.md](evals/results/2026-11-23-usage-and-coverage.md).
 

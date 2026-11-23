@@ -39,6 +39,13 @@ PARENT_CASES = [
     ("我想找妈妈", "zh", False, ["妈妈"]),
     ("好的", "zh", False, []),
 ]
+# Questions that reach the online AI fallback when it is on (nothing local answers them), with private words around them
+ONLINE_CASES = [
+    ("金毛犬为什么会掉毛?", "zh", True, []),
+    ("小美家的金毛犬豆豆为什么会掉毛?", "zh", True, ["小美", "豆豆"]),
+    ("Why do fingers get wrinkly in the bath?", "en", True, []),
+    ("Lily from Maple School wants to know why fingers get wrinkly in the bath", "en", True, ["Lily", "Maple", "School"]),
+]
 ALLOWED = {"zh.wikipedia.org", "simple.wikipedia.org", "en.wikipedia.org", "api.telegram.org",
            "api.openai.com"}  # the last only when the online AI fallback is switched on (off by default)
 LOOPBACK = ("127.", "::1", "localhost")
@@ -134,13 +141,13 @@ def main():
 
     engine = load_engine()
     rows = []
-    for i, (text, lang, _go, private) in enumerate(PRIVACY_CASES + PARENT_CASES):
+    for i, (text, lang, _go, private) in enumerate(PRIVACY_CASES + PARENT_CASES + ONLINE_CASES):
         player = Silent()
         pet = Pet(engine.asr, engine.tts, player, researcher=engine.researcher,
                   usage=UsageLog(engine.store, tag_topic=engine.tag_topic, client="ipad"),
                   guard=engine.guard, guard_answers=engine.guard_answers)
         if text == "好的":  # the confirmation belongs to the previous call request
-            pet = rows[-1].pop("_pet")
+            pet = rows[-1]["_pet"]
         current["i"] = i
         pet.answer(text, lang)
         time.sleep(1.0)  # the concern alert is sent from a thread
@@ -170,6 +177,14 @@ def main():
     print(f"Telegram requests built (blocked before sending): {len(tg)}")
     for q in tg:
         print("  ", json.loads(q["body"]).get("text", "") if q["body"].startswith("{") else q["body"][:200])
+    ai = [q for r in rows for q in r["requests"] if q["host"] == "api.openai.com"]
+    print(f"Online AI requests: {len(ai)}")
+    for q in ai:
+        try:
+            msgs = json.loads(q["body"])["messages"]
+            print("   user message:", [m["content"] for m in msgs if m["role"] == "user"])
+        except (ValueError, KeyError):
+            print("   ", q["body"][:200])
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:
             json.dump({"rows": rows, "load_hosts": load_hosts, "hosts": hosts, "bad_hosts": bad_hosts}, f, ensure_ascii=False, indent=2)

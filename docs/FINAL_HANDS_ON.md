@@ -3,11 +3,12 @@
 Everything automatic is in `uv run python evals/acceptance.py --full` (10 checks, about 5 minutes). These need the
 parent, a phone, or the child. Record the result of each in `evals/results/` with its label (measured by hand).
 
-## 1. Review batch 1 (about 1 hour)
+## 1. Spot-check the reviewed Q&A (about 20 minutes)
 
-`uv run pet-review`, open http://127.0.0.1:8732 on the Mac mini. Approve, edit or reject the 100 entries of batch 1.
-Then `uv run python evals/faithfulness_eval.py --configs shipped_approved` turns the "after review" number from
-simulated into real. Known bad entry: the English "Black hole" library opening paragraph is a vandalised version.
+The parent approved 32 entries; the other 681 were reviewed by Claude at the parent's request (recorded as
+`"by": "claude"`). Read the 30 entries drawn at random in `evals/results/2026-11-23-qa-spotcheck.md` and write OK or
+what is wrong for each; fix answers on the review page (`uv run pet-review`, http://127.0.0.1:8732, this Mac only). Also read the online AI answers in
+`evals/results/2026-11-23-online-live-raw.json` and mark any that are wrong for a 7-year-old.
 
 ## 2. A phone outside the tailnet (5 minutes)
 
@@ -27,12 +28,10 @@ Restart the Mac mini, log in, wait 2 minutes, and open Kit on the iPad without t
 (launchd starts Ollama and the server at login). Note the time from login to the first answer. Then
 `uv run python evals/acceptance.py --no-tests`.
 
-## 5. Downtime alert (not installed yet)
+## 5. Downtime alert (installed; tested 2026-11-22)
 
-`scripts/install_services.sh --data-dir ~/pet-data-dev` installs it (and reinstalls the server and backup jobs, which
-restarts the server). Test: `launchctl bootout gui/$(id -u)/com.curiositypet.server`, wait 5 minutes for the Telegram
-message, then `launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.curiositypet.server.plist` and wait for the
-"back" message.
+Already run: Kit stopped at 23:53, alert sent 23:56, Kit back 23:58, "recovered" sent 00:00. Still to do: confirm on
+the parents' phones that the test message, the alert and the "back" message arrived, and take a screenshot.
 
 ## 6. Her own recordings (30 minutes)
 
@@ -42,6 +41,7 @@ stay in `~/pet-evals/results/`. Only the printed totals go into the repository.
 
 ## 7. Supervised trial (20 minutes, parent next to her)
 
-A normal session on the iPad with the parent present. Afterwards `uv run pet-log --days 1` and note, as facts: number of
+A normal session on the iPad with the parent present. The online AI fallback is on, so include a few unusual
+questions that the library is unlikely to have. Afterwards `uv run pet-log --days 1` and note, as facts: number of
 questions, how many were looked up, how many answers were approved Q&A, anything that sounded wrong (the question topic
 only, not her words). No ratings of the child.

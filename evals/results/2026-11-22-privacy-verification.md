@@ -17,7 +17,7 @@ Raw rows: [2026-11-22-network-raw.json](2026-11-22-network-raw.json) (parent cha
 
 | Check | Result |
 |---|---|
-| Hosts contacted outside the Mac while answering 42 utterances | `zh.wikipedia.org` (1 utterance), `api.telegram.org` (3 utterances); nothing else |
+| Hosts contacted outside the Mac while answering 42 utterances (online AI off) | `zh.wikipedia.org` (1 utterance), `api.telegram.org` (3 utterances); nothing else; with it on see section 5 |
 | Utterances that went online | 1 of 42: "豆豆是金毛,金毛犬为什么掉毛?" sent the search term `金毛犬 掉毛` (the dog's name stayed local). The other knowledge questions were answered from the local library or Q&A |
 | Private words in any outgoing URL or body | 0 of 42. The script first flagged "bullied" in the English bullying case: that is the alert's category name, which the parent chose to receive; the case's private-word list was corrected |
 | Telegram concern alerts (two bullying reports, each to both parents) | text is the category, the time and the device only: "宝宝说到被欺负 / Your daughter talked about being bullied, 23:08 · iPad". Not the child's sentence, not the name "小美", not "school" |
@@ -61,3 +61,20 @@ Tests: `tests/test_deletion_on_disk.py`, `tests/test_usage.py`, `tests/test_conc
 |---|---|---|
 | Concern alert and parent call: what the message holds | see section 1 | measured (sending blocked) |
 | A real message arriving on the parent's phone | **not done yet** | later, by hand (screenshot for the final) |
+
+## 5. Re-run with the online AI fallback switched on (2026-11-23)
+
+Same method, scratch data directory with the parent's settings (online AI on, `gpt-6.1-terra`; Telegram token
+replaced and Telegram blocked), 46 utterances: the 42 above plus 4 that reach the online model, two of them with
+names and a school around the question. Raw rows: [2026-11-23-network-raw.json](2026-11-23-network-raw.json).
+
+| Check | Result | Label |
+|---|---|---|
+| Hosts contacted | `zh.wikipedia.org`, `simple.wikipedia.org`, `api.openai.com`, `api.telegram.org` (blocked); nothing else | measured |
+| Utterances that reached the online model | 4 of 46 | measured |
+| What the online model received | the fixed instruction plus the search term only: `金毛犬 掉毛` (three utterances, including "小美家的金毛犬豆豆…" and "豆豆是金毛…") and the wrinkly-fingers term | measured |
+| Private words in any outgoing URL or body | 0 of 46 ("小美", "豆豆", "Lily", "Maple School" stayed on the Mac; the Lily question was not looked up at all) | measured |
+| API key in the recorded requests | none (it is sent in a header, which the audit does not record) | measured |
+
+So, with the fallback on, the only new destination is `api.openai.com`, and it receives the same checked term that
+Wikipedia does.

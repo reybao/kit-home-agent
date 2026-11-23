@@ -14,22 +14,24 @@ Internal names (`curiosity_pet`, `pet-server`, `com.curiositypet.*`) keep the pr
 - **Measured data**: [evals/results/](evals/results/)
 - **Changes**: [CHANGELOG.md](CHANGELOG.md)
 
-## Status (toward the final, 2026-11-22)
+## Status (toward the final, 2026-11-23)
 
 Each number says whether it is measured, simulated, or still to do.
-- Answer faithfulness, retrieval and spoken answer graded separately on 32 questions: spoken right 26/32 with today's
-  rules, 32/32 once the parent has approved the Q&A entries (simulated approval);
-  [summary](evals/results/2026-11-22-faithfulness-summary.md). The parent review of batch 1 (100 entries) is open.
+- Answer faithfulness, retrieval and spoken answer graded separately on 32 questions: spoken right 23/32 at the
+  midpoint, 30/32 on the final system with the real review state (unsupported "found it" 8/32 to 2/32);
+  [summary](evals/results/2026-11-23-faithfulness-final-summary.md). Final report draft: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
 - Time, through the WebSocket on lookup questions (measured, synthesized voice): first sound 1.2 s median, 1.3 s max;
   the answer itself 7.8 s median, 8.9 s p90; [summary](evals/results/2026-11-22-latency-summary.md).
-- Network, access, deletion (measured; deletion on a simulated clock): only Wikipedia and Telegram are contacted, Kit is
+- Network, access, deletion (measured; deletion on a simulated clock): only Wikipedia, Telegram and (when switched
+  on) the online AI are contacted, with 0 private words in 46 utterances; Kit is
   reachable only through the tailnet, and deleted text is now gone from the database file too;
   [summary](evals/results/2026-11-22-privacy-verification.md).
 - Real use (measured, counts only): 326 questions in 76 sessions; only 9 of 133 knowledge-like questions were close
   to a prepared Q&A entry; one lookup had cited an adult magazine, now filtered;
   [usage and coverage](evals/results/2026-11-23-usage-and-coverage.md).
 - Online AI fallback (experimental, off): 0 private words sent in 24 questions, 10/10 unsuitable answers declined and
-  8/8 ordinary ones spoken by the local check (stand-in online model; real answers still to do);
+  8/8 ordinary ones spoken by the local check; with the real model (gpt-6.1-terra) 20/20 answers passed, 0 facts
+  wrong, 16/20 answered the question (the 4 misses were search terms that had lost the point), 3.0 s median per call;
   [evaluation](evals/results/2026-11-23-online-eval.md).
 - One-command check: `uv run python evals/acceptance.py`.
 - Still by hand: a phone outside the tailnet, a real Telegram message, reboot recovery, recognition on her own
@@ -68,7 +70,7 @@ the action rules in one layer; privacy checked by watching network traffic, acce
 | Online AI fallback (experimental, off by default): only the checked search term is sent, the answer is checked on the Mac, said with its source, logged and capped; spoken answers become Q&A review candidates | `uv run python evals/online_eval.py` |
 | Downtime alert: the parents get one Telegram message when Kit or Ollama stops answering for about 4 minutes, and one when it is back (no child data) | `uv run pet-watchdog --dry-run` |
 | One-command acceptance checklist: tests, service, ports, tailnet-only, Host/Origin checks, deletion on disk, repo scan | `uv run python evals/acceptance.py` |
-| 763 tests | `uv run pytest` |
+| 764 tests | `uv run pytest` |
 
 Not done yet: daily planning and reminders, speech recognition accuracy on the child's recordings, installing the services under a dedicated user. See [CHANGELOG.md](CHANGELOG.md).
 

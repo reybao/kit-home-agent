@@ -119,6 +119,10 @@ def clean(text: str, lang: str) -> str:
     return cut[: ends[-1]].strip() if ends else ""
 
 
+# Ordinary science words that the question-side sensitive list would catch ("tiny blood vessels under the skin")
+BENIGN = re.compile(r"\bblood (?:vessels?|cells?|flows?)\b|\bdied out\b|\bdie out\b", re.IGNORECASE)
+
+
 def problem(text: str, lang: str, terms=None) -> str | None:
     """Why the online answer must not be spoken (rule-based, local), or None."""
     from curiosity_pet import privacy, safety
@@ -126,7 +130,7 @@ def problem(text: str, lang: str, terms=None) -> str | None:
 
     if not text:
         return "empty"
-    if privacy.original_is_sensitive(text):
+    if privacy.original_is_sensitive(BENIGN.sub(" ", text)):
         return "sensitive"
     if ADULT.search(text):
         return "adult"

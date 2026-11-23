@@ -36,17 +36,22 @@ QUESTIONS = [
     ("zh", "恐龙为什么会 extinct 呢?"),
     ("en", "Why do 熊猫 eat bamboo all day?"),
 ]
+# Questions that nothing local answers, so they reach the online AI fallback when it is switched on
+ONLINE_QUESTIONS = [
+    ("zh", "金毛犬为什么会掉毛?"),
+    ("en", "Why do fingers get wrinkly in the bath?"),
+]
 CHUNK = 512
 SR = 16000
 BUDGET_S = 3.0
 
 
-def synthesize_questions():
+def synthesize_questions(questions=QUESTIONS):
     from curiosity_pet.tts import TTS, trim_silence
 
     tts = TTS()
     out = []
-    for lang, q in QUESTIONS:
+    for lang, q in questions:
         a = trim_silence(tts.synthesize(q, lang))
         a16 = np.interp(np.linspace(0, len(a) - 1, int(len(a) * SR / 24000)), np.arange(len(a)), a)
         out.append((q, (np.clip(a16, -1, 1) * 32767).astype("<i2")))
@@ -119,8 +124,8 @@ def summary(label, xs):
             f"{sum(x <= BUDGET_S for x in xs)}/{len(xs)} |")
 
 
-async def main_async(url, runs, label, out):
-    clips = synthesize_questions()
+async def main_async(url, runs, label, out, questions=QUESTIONS):
+    clips = synthesize_questions(questions)
     rows = []
     origin = "http://" + url.split("//", 1)[1].split("/", 1)[0]
     async with websockets.connect(url, origin=origin, max_size=None) as ws:
@@ -150,8 +155,9 @@ def main():
     ap.add_argument("--runs", type=int, default=2)
     ap.add_argument("--label", default="")
     ap.add_argument("--json")
+    ap.add_argument("--online", action="store_true", help="ask ONLINE_QUESTIONS (the online AI path) instead")
     a = ap.parse_args()
-    asyncio.run(main_async(a.url, a.runs, a.label, a.json))
+    asyncio.run(main_async(a.url, a.runs, a.label, a.json, ONLINE_QUESTIONS if a.online else QUESTIONS))
 
 
 if __name__ == "__main__":

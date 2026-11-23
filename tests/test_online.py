@@ -182,3 +182,9 @@ def test_declined_answer_says_ask_your_parents(monkeypatch):
     turn = pet.answer("金毛犬为什么掉毛?")
     assert turn.route == "online" and turn.answer == online.DECLINED["zh"]
     assert "网上" not in "".join(tts.spoken)
+
+
+def test_ordinary_science_words_are_not_declined():
+    text = "When your fingers stay in water, tiny blood vessels under the skin get narrower."
+    assert online.problem(text, "en") is None
+    assert online.problem("Many people were hurt and there was blood everywhere.", "en") == "sensitive"

@@ -80,3 +80,20 @@ try the code-built term on the local library first and call the model only when 
   8.9 s p90.
 - Simulated: the child's voice (synthesized speech); iPad network not included.
 - Later fix: skip the model's search-term step for library-only questions; recognition on her own recordings.
+
+## Online AI path (2026-11-23)
+
+`evals/web_latency_eval.py --online --runs 3`: two questions that nothing local answers ("金毛犬为什么会掉毛?",
+"Why do fingers get wrinkly in the bath?"), each asked 3 times through the WebSocket. Separate test instance (port
+8740, scratch data directory, parents' settings with the online AI on, calling a parent off), with the child's
+service also running. All 6 turns were answered by the online model (`online_log`: used 6). Raw rows:
+[2026-11-23-latency-online-raw.json](2026-11-23-latency-online-raw.json). Label: **measured**, synthesized voice.
+
+| End of speech to | n | Median | p90 | Max |
+|---|---|---|---|---|
+| first sound ("let me look it up") | 6 | 1.25 s | 1.27 s | 1.31 s |
+| first sentence of the answer ("我问了网上的另一个 AI，它说：…"), cold | 2 | 9.56 s | 10.17 s | 10.17 s |
+| the same, repeat | 4 | 7.76 s | 7.97 s | 7.97 s |
+
+The online path is about as slow as a library lookup retold by the model (7.8 s median): it skips the model's retelling
+but adds the Wikipedia attempt and the online call (3.0 s median).

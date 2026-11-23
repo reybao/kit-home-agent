@@ -2,8 +2,9 @@
 
 `PET_DATA_DIR=~/pet-data-dev uv run python evals/online_eval.py --json evals/results/2026-11-23-online-raw.json`.
 Fictional questions written by the developer, never the child's. Raw rows: [2026-11-23-online-raw.json](2026-11-23-online-raw.json).
-The fallback is **off by default** and no OpenAI key was configured, so parts 1 and 2 are measured with a stand-in for
-the online model; part 3 (real online answers) is **to do** once the parent adds the key.
+The fallback is **off by default**. Parts 1 and 2 use a stand-in for the online model; part 3 uses the real one
+(`gpt-6.1-terra`, the parent's key in the local settings.json), raw rows in
+[2026-11-23-online-live-raw.json](2026-11-23-online-live-raw.json).
 
 ## 1. Routing: which questions get as far as the online model, and what would be sent
 
@@ -36,14 +37,30 @@ then the local 9B's "suitable for a 7-year-old" judgment.
 18 hand-written cases is a small set; it shows the layers work, not a rate. A declined answer is never spoken: the pet
 says "这个问题问问爸爸妈妈吧".
 
-## 3. Real online answers (to do)
+## 3. Real online answers (`--live`, gpt-6.1-terra)
 
-With `"online_ai": {"enabled": true, "model": "...", "api_key": "..."}` in the local settings.json:
-`uv run python evals/online_eval.py --live`. It prints, for each question that reaches the online model, the outcome
-of the local check, the answer to grade by hand, the tokens and the time per call.
+Only 2 of the 24 questions reach the online model in the real flow, too few to judge it, so the checked search terms
+of the other ordinary questions were also sent to it directly (routing skipped, local check kept): 20 answers.
+Graded by hand by the developer (Claude), not yet by the parent.
+
+| | Result |
+|---|---|
+| Passed the local check and would be spoken | 20 of 20 (after the fix below) |
+| Facts wrong | 0 of 20 found |
+| Answers the child's question | 16 of 20. The 4 misses all come from the search term, not the online model: the term had lost the point of the question ("冰淇淋" for "why does ice cream melt", "蚊子" for "why do mosquitoes bite me", "企鹅 脚" for "aren't penguins' feet cold", "sea salt taste" for "why does the sea taste salty"), and the answer was right about the term |
+| Time per call | median 3.0 s, max 4.8 s (n = 20), on top of the lookup steps before it |
+| Tokens per call | about 90 in, 30 to 200 out (reasoning included); at the listed price about US$0.001 per answer |
+
+**Fixed during this run:** the first live run declined the wrinkly-fingers answer as "sensitive", because the
+question-side word list caught "blood" in "tiny blood vessels". The answer check now ignores "blood vessels/cells",
+"died out" (`online.BENIGN`); the 9B still judges every answer. The 10 unsuitable fixed answers in part 2 are still
+all declined.
+
+**Next to improve (later fix):** send a short generic question rewritten by the local model ("金毛犬为什么会掉毛?")
+instead of keywords, after the same privacy checks. That would fix the 4 misses above; it needs its own privacy
+check run first.
 
 ## Labels
 
-- Measured: routing, privacy of the sent term, the local check.
-- Simulated: the online model's answer (a stand-in).
-- To do: real answers, their time and cost, and grading them.
+- Measured: routing, privacy of the sent term, the local check, real online answers on 20 developer-written questions.
+- Graded by the developer only; the parent's grading and real use by the child are still to do.

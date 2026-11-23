@@ -153,6 +153,19 @@ def main():
                 out["live"].append({"q": x["q"], "term": dec.query, "outcome": log.get("outcome"),
                                     "answer": res.text if res else None, "tokens": [log.get("tokens_in"), log.get("tokens_out")]})
                 print(f"{x['q'][:30]:30} {log.get('outcome')}: {(res.text if res else '')[:60]}")
+            # Part 3b: too few questions reach the online model to grade it, so the checked terms of the other
+            # ordinary questions are sent to it directly too (the routing is skipped, the local check is not)
+            done = {x["q"] for x in out["live"]}
+            prov = online.OnlineAIProvider({**cfg, "daily_cap": 999}, store=store, ask=timed,
+                                           candidates=QAStore(status_path=Path(d) / "qa_status.json"))
+            for x in rows:
+                if x["q"] in done or not x["go"] or not x["query"] or x["leaked"]:
+                    continue
+                res = prov.search(x["query"], x["lang"])
+                log = store.recent_online()[0]
+                out["live"].append({"q": x["q"], "term": x["query"], "outcome": log["outcome"], "direct": True,
+                                    "answer": res[0].text if res else None, "tokens": [log["tokens_in"], log["tokens_out"]]})
+                print(f"{x['q'][:30]:30} {log['outcome']}: {(res[0].text if res else '')[:60]}")
         if times:
             times.sort()
             print(f"\nOnline call time: median {times[len(times) // 2]:.2f} s, max {times[-1]:.2f} s (n={len(times)})")

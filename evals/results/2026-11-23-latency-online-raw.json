@@ -1,0 +1,53 @@
+{
+ "label": "online path, child's service also running",
+ "rows": [
+  {
+   "run": 0,
+   "kind": "first",
+   "q": "金毛犬为什么会掉毛?",
+   "heard": "金毛犬为什么会掉毛？",
+   "latency_s": 1.305829582735896,
+   "answer_s": 10.173672791570425
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "Why do fingers get wrinkly in the bath?",
+   "heard": "Why do fingers get wrinkly in the bath?",
+   "latency_s": 1.2657245830632746,
+   "answer_s": 8.943973874673247
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "金毛犬为什么会掉毛?",
+   "heard": "金毛犬为什么会掉毛？",
+   "latency_s": 1.194085749797523,
+   "answer_s": 7.58624487509951
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "Why do fingers get wrinkly in the bath?",
+   "heard": "Why do fingers get wrinkly in the bath?",
+   "latency_s": 1.253437832929194,
+   "answer_s": 7.9434770829975605
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "金毛犬为什么会掉毛?",
+   "heard": "金毛犬为什么会掉毛？",
+   "latency_s": 1.192883082665503,
+   "answer_s": 7.5801535826176405
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "Why do fingers get wrinkly in the bath?",
+   "heard": "Why do fingers get wrinkly in the bath?",
+   "latency_s": 1.2483883751556277,
+   "answer_s": 7.971843374893069
+  }
+ ]
+}
