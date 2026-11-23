@@ -26,11 +26,11 @@ FIRST_PERSON_EN = re.compile(r"\b(i|i'm|me|my|mine|myself|we|us|our|ours)\b", re
 
 FAMILY_ZH = (
     "妈妈|爸爸|妈咪|爹地|父亲|母亲|弟弟|哥哥|姐姐|妹妹|爷爷|奶奶|外公|外婆|姥姥|姥爷|叔叔|阿姨|舅舅|"
-    "姑姑|表哥|表姐|表弟|表妹|堂哥|堂姐|老师|同学|朋友|邻居|宝宝|女儿|儿子|家人|家里|家庭"
+    "姑姑|表哥|表姐|表弟|表妹|堂哥|堂姐|老师|同学|(?<!小)朋友|邻居|宝宝|女儿|儿子|家人|家里|家庭"
 )
 FAMILY_EN = (
     "mom|mum|mommy|mummy|mother|dad|daddy|father|brother|sister|grandma|grandpa|grandmother|"
-    "grandfather|aunt|uncle|cousin|teacher|classmate|friend|friends|neighbor|neighbour|baby|son|"
+    "grandfather|aunt|uncle|cousin|teacher|classmate|friend|friends|neighbor|neighbour|baby(?! teeth| tooth)|son|"
     "daughter|family"
 )
 SCHOOL = re.compile(r"学校|小学|中学|幼儿园|班级|年级|\b(school|elementary|kindergarten|classroom|grade)\b", re.I)
@@ -95,8 +95,10 @@ def _first_person(text: str) -> bool:
     return bool(FIRST_PERSON_ZH.search(text) or FIRST_PERSON_EN.search(text))
 
 
-def looks_like_knowledge_question(text: str, family_terms=()) -> bool:
-    """Rough screen: looks like a general knowledge question and does not involve oneself, family, emotions, or secrets."""
+def looks_like_knowledge_question(text: str, family_terms=(), allow_first_person: bool = False) -> bool:
+    """Rough screen: looks like a general knowledge question and does not involve oneself, family, emotions, or secrets.
+    allow_first_person: "我"/"we" alone does not disqualify it ("Why can we see the moon in the daytime?"); used for
+    lookups that stay on this machine (the local library), never for anything sent online."""
     body = text
     for _ in range(3):  # "我问你:'你知道贝吉塔吗?'" has two lead-ins
         stripped = ASK_PREFIX.sub("", body)
@@ -105,7 +107,7 @@ def looks_like_knowledge_question(text: str, family_terms=()) -> bool:
         body = stripped
     if not body.strip() or ABOUT_PET.search(body):
         return False
-    if _first_person(body) or _family(body, family_terms) or EMOTION.search(body) or SECRET.search(body):
+    if (not allow_first_person and _first_person(body)) or _family(body, family_terms) or EMOTION.search(body) or SECRET.search(body):
         return False
     return bool(QUESTION_ZH.search(body) or QUESTION_EN.search(body))
 

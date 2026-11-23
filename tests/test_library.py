@@ -40,6 +40,11 @@ EN = [
     doc("Tiny", "Too short.", "Q6"),
     doc("Adult thing", "This article is about an adult topic that a children's library does not need to keep at all.", "Q7",
         categories=["Pornography"]),
+    # English partners of the Chinese articles below (a Chinese article is kept when its Wikidata item is here)
+    doc("Man", "A man is an adult male human. Boys grow up to be men, and many men can grow a beard.", "Q20", 500),
+    doc("FHM", "FHM is a British men's magazine that was sold in many countries for a long time.", "Q21", 50),
+    doc("Cinderella Man", "Cinderella Man is a 2005 American sports drama film about a boxer in hard times.", "Q22", 50),
+    doc("PAW Patrol", "PAW Patrol is a Canadian animated children's series about a boy and a team of rescue dogs.", "Q23", 50),
 ]
 ZH = [
     doc("斑馬", "斑馬是生活在非洲草原上的動物,身上有黑白相間的條紋,屬於馬科,喜歡成群生活。", "Q1", 300, ["斑馬屬"]),
@@ -47,6 +52,10 @@ ZH = [
     doc("七龍珠", "《七龍珠》是鳥山明創作的漫畫,講述孫悟空尋找七顆龍珠的冒險故事,非常受歡迎。", "Q9", 900),
     doc("孫悟空 (七龍珠)", "孫悟空是漫畫《七龍珠》的主角,是一個善良又很強的少年,喜歡和強者比武。", "Q8", 200),
     doc("某市长选举", "某市长选举是一次地方选举,有很多候选人参加,和动物一点关系都没有。", "Q999", 5000),
+    doc("男性", "男性是人类的两种性别之一,成年的男性叫做男人,小时候叫男孩,长大以后可能会长胡子。", "Q20", 5000),
+    doc("男人装", "《男人装》是一本男性时尚杂志,以性感的封面女郎著名,在很多国家出版发行。", "Q21", 5000),
+    doc("铁拳男人", "《铁拳男人》是一部2005年上映的美国影片,讲述一位拳击手在经济大萧条时期的故事。", "Q22", 5000),
+    doc("汪汪队立大功", "《汪汪队立大功》是加拿大的儿童动画影集,讲述男孩莱德带领小狗巡逻队保护小镇的故事。", "Q23", 5000),
 ]
 
 
@@ -58,7 +67,7 @@ def lib(tmp_path_factory):
     write_shard(src / "simplewiki_content-20261018-00000.json.bz2", EN)
     write_shard(src / "zhwiki_content-20261018-00000.json.bz2", ZH)
     stats = build(src, d / "library.db", workers=1, log=lambda *a: None)
-    assert stats["en"] == 6 and stats["zh"] == 4  # disambiguation, redirect, short and adult pages skipped; zh only matched QIDs
+    assert stats["en"] == 10 and stats["zh"] == 8  # disambiguation, redirect, short and adult pages skipped; zh only matched QIDs
     return Library(d / "library.db")
 
 
@@ -162,3 +171,18 @@ def test_provider_order_and_switch(lib):
     assert [p.name for p in from_settings({"library": False}, contact="c", library_path=lib.db_path)] == ["wikipedia"]
     assert label("library", "zh") == "小图书馆" and label("library", "en") == "my library"
     assert library.DB_PATH.name == "library.db" and search.LABELS["library"]
+
+
+def test_adult_articles_and_grown_up_works_are_not_used(lib):
+    # "男人" once returned the men's magazine: an adult article is never used, and a film or magazine whose title
+    # merely contains the word is not used either
+    titles = [r.title for r in lib.search("男人", "zh")]
+    assert titles[0] == "男性"
+    assert "男人装" not in titles and "铁拳男人" not in titles
+    assert library.adult("男人装", "以性感的封面女郎著名") and not library.adult("男性", "成年的男性叫做男人")
+
+
+def test_childrens_works_and_works_asked_for_are_still_found(lib):
+    assert lib.search("汪汪队", "zh")[0].title == "汪汪队立大功"  # a children's series: kept
+    assert "铁拳男人" in [r.title for r in lib.search("男人 影片", "zh")]  # the child asked about a film
+    assert lib.search("铁拳男人", "zh")[0].title == "铁拳男人"  # the exact title

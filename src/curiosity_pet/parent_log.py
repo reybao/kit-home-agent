@@ -109,6 +109,14 @@ def main(argv=None):
         print("\n== 帮孩子给家长发的消息(Telegram):")
         print("\n".join(calls))
 
+    sent = [o for o in store.recent_online() if o["ts"] >= time.time() - args.days * 86400 and o["outcome"] != "capped"]
+    if sent:  # the online AI fallback (online.py): every term sent, kept 7 days
+        used = sum(o["outcome"] == "used" for o in sent)
+        print(f"\n== 问了网上的另一个 AI({len(sent)} 次,说给孩子听 {used} 次,其余没说;只发了检查过的搜索词):")
+        for o in sent:
+            print(f"  {fmt_time(o['ts'])}  {o['query']}  [{o['lang']}, {o['model']}, {o['outcome']}, "
+                  f"{o['tokens_in']}+{o['tokens_out']} tokens]")
+
     st = store.stats(days=args.days)
     print(f"\n== 最近 {args.days} 天统计")
     print(f"探索 {st['sessions']} 次,问题 {st['questions']} 个")

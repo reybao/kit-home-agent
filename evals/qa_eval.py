@@ -45,6 +45,7 @@ def leave_one_out(n: int):
             store._entries = {str(j): Q.QA(id=str(j), lang=lang, q=e["q"], a=e["a"], alt=[x for x in e["alt"] if not (j == i and x == alt)])
                               for j, e in enumerate(E)}
             store.status = lambda _id: "approved"
+            store.effective = store._entries.get  # no review file: the seed text is what is matched
             t = time.perf_counter()
             hit = store.match(alt, lang, judge=Q.judge_with_model)
             times.append(time.perf_counter() - t)

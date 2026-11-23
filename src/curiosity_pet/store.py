@@ -4,6 +4,8 @@
 - topic_week:question counts per week and topic, kept long term; the weekly report uses only this for factual trends;
 - lookup_log:Wikipedia search terms that were sent (the rewritten topic terms, not the child's words), kept for 7 days;
 - kb_pending:material fetched from Wikipedia, marked pending review; after parent review it enters the knowledge base (stage 4).
+- online_log:each call to the online AI fallback (online.py): time, language, the search term sent, model, outcome and
+  token counts; the term is deleted after 7 days with the row (the daily cap counts rows of the current day).
 """
 
 import sqlite3
@@ -85,6 +87,16 @@ CREATE TABLE IF NOT EXISTS parent_notes (
     categories TEXT NOT NULL,
     said TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS online_log (
+    id INTEGER PRIMARY KEY,
+    ts REAL NOT NULL,
+    lang TEXT NOT NULL,
+    query TEXT NOT NULL,
+    model TEXT NOT NULL,
+    outcome TEXT NOT NULL,
+    tokens_in INTEGER NOT NULL DEFAULT 0,
+    tokens_out INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS kb_pending (
     id INTEGER PRIMARY KEY,
     ts REAL NOT NULL,
@@ -114,7 +126,18 @@ class Store:
         path = Path(path) if path else config.DATA_DIR / "pet.db"
         path.parent.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(path, check_same_thread=False)
+        # Deleted text is overwritten with zeros: without this, purged answers stayed readable in the file's free pages
+        self.db.execute("PRAGMA secure_delete = ON")
         self.db.executescript(SCHEMA)
+
+    def compact(self) -> bool:
+        """Rewrite the file so text deleted before secure_delete was on is gone from disk too. Called once when the
+        server starts; skipped if another process holds the database."""
+        try:
+            self.db.execute("VACUUM")
+            return True
+        except sqlite3.OperationalError:
+            return False
 
     # ---------- explorations and questions ----------
 
@@ -271,6 +294,26 @@ class Store:
                 (now or time.time(), lang, title, url, text),
             )
 
+    def record_online(self, lang, query, model, outcome, usage=None, now=None):
+        usage = usage or {}
+        with self.db:
+            self.db.execute(
+                "INSERT INTO online_log (ts, lang, query, model, outcome, tokens_in, tokens_out) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (now or time.time(), lang, query, model, outcome,
+                 int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)),
+            )
+
+    def online_count_today(self, now=None) -> int:
+        """Calls sent today (local time), for the daily cap; a call refused by the cap was not sent."""
+        lt = time.localtime(now or time.time())
+        start = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1))
+        return self.db.execute("SELECT COUNT(*) FROM online_log WHERE ts >= ? AND outcome != 'capped'", (start,)).fetchone()[0]
+
+    def recent_online(self):
+        cur = self.db.execute("SELECT ts, lang, query, model, outcome, tokens_in, tokens_out FROM online_log ORDER BY ts DESC")
+        keys = ("ts", "lang", "query", "model", "outcome", "tokens_in", "tokens_out")
+        return [dict(zip(keys, row)) for row in cur]
+
     def recent_lookups(self):
         cur = self.db.execute("SELECT ts, lang, query, topic, title, found FROM lookup_log ORDER BY ts DESC")
         keys = ("ts", "lang", "query", "topic", "title", "found")
@@ -343,6 +386,7 @@ class Store:
         cutoff = (now or time.time()) - LOG_RETENTION_S
         with self.db:
             self.db.execute("DELETE FROM lookup_log WHERE ts < ?", (cutoff,))
+            self.db.execute("DELETE FROM online_log WHERE ts < ?", (cutoff,))
             self.db.execute("UPDATE turns SET answer = NULL WHERE ts < ? AND answer IS NOT NULL", (cutoff,))
             from curiosity_pet.concern import NOTE_RETENTION_DAYS
 

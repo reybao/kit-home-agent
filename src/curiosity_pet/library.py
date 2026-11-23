@@ -69,6 +69,33 @@ GRIM = re.compile(
     r"\bmurder case\b|\bkilling spree\b",
     re.IGNORECASE,
 )
+# Sexual or adult content, judged on the title and the whole kept opening paragraph at search time: such an article
+# is never used, even when it matches ("男人" must not return the men's magazine "男人装")
+ADULT = re.compile(
+    r"pornograph|\bporn|erotic|sex (?:toy|comedy|symbol|worker|industry|shop|film|movie)|sexually (?:suggestive|explicit)|"
+    r"strip club|stripper|prostitut|brothel|"
+    r"色情|情色|性感|成人(?:电影|影片|片|杂志|网站|内容|用品|视频|游戏)|裸体|裸照|脱衣舞|AV女优|性交|性玩具|卖淫|嫖|妓女|妓院|"
+    r"一夜情|三级片|MGTOW|incel|厌女",
+    re.IGNORECASE,
+)
+# A Chinese Wikipedia article whose opening starts with a work's name in 《》 is a film, book, magazine or song. Its
+# title often holds a common word ("铁拳男人", "兔嘲男孩"), so it is used only when its title or a redirect matches
+# the query exactly, the child asked about a work, or the work is for children ("汪汪队" -> 《汪汪队立大功》, a children's
+# animated series)
+WORK_HINT = re.compile(r"电影|影片|动画|卡通|动漫|书|故事|童话|小说|漫画|歌|游戏|杂志|节目|片|剧|绘本|作品")
+CHILD_WORK = re.compile(r"儿童|少儿|幼儿|动画|卡通|童话|绘本|动漫|漫画")
+
+
+def adult_work(lead: str) -> bool:
+    """A named work (film, magazine...) not made for children, judged on its first sentence."""
+    lead = lead.lstrip()
+    return lead.startswith("《") and not CHILD_WORK.search(lead.split("。", 1)[0])
+
+
+def adult(title: str, lead: str) -> bool:
+    return bool(ADULT.search(title) or ADULT.search(lead))
+
+
 # Child-level sources get a small ranking bonus over encyclopedia articles (which have link counts instead)
 SOURCE_BONUS = {"vikidia": 0.15, "wikijunior": 0.15, "idiom": 0.15, "poetry": 0.15, "gutenberg": 0.1}
 # Dictionary entries are short and dense: they win only when the child asks what a word means, how a character
@@ -475,8 +502,13 @@ class Library:
         variants = [zh_variants(t.lower()) if lang == "zh" else en_variants(t) for t in terms]
         wants_definition = intent == "definition" or any(t.lower() in DEFINITION_WORDS for t in terms)
         wants_poem = intent == "poem"
+        wants_work = lang == "zh" and bool(WORK_HINT.search("".join(terms)))
         scored = []
         for doc_id, title, lead, url, links, source in rows:
+            if adult(title, lead):
+                continue
+            if lang == "zh" and source == "wikipedia" and doc_id not in exact and adult_work(lead) and not wants_work:
+                continue
             t, body = _Text(title, lang), _Text(lead, lang)
             matched = exact[doc_id][1] if doc_id in exact else set()  # a redirect match counts as the word in the title
             in_title = sum(i in matched or any(t.has(v) for v in vs) for i, vs in enumerate(variants)) / len(variants)
@@ -529,7 +561,7 @@ class Library:
             variants += [[t[i : i + 2]] for t in terms if len(t) >= 3 for i in range(len(t) - 1)]
         best, best_score = None, None
         for _, title, lead, url, links, source in rows:
-            if source in DICTIONARY_SOURCES or source == "xiehouyu":
+            if source in DICTIONARY_SOURCES or source == "xiehouyu" or adult(title, lead):
                 continue
             base = QUALIFIED.match(title.lower())
             if name not in {key(title), key(base.group(1)) if base else None}:

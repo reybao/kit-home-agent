@@ -12,14 +12,16 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from curiosity_pet import arith, clock, config
+from curiosity_pet import arith, clock, config, online, privacy
 from curiosity_pet.audio import Player, thinking_cue
 from curiosity_pet.followup import FollowUpPolicy, ends_with_question, looks_like_new_question
 from curiosity_pet.privacy import about_specific_things, expresses_distress, looks_like_knowledge_question
 from curiosity_pet.lang import detect_language
 from curiosity_pet.llm import UNAVAILABLE_TEXT, PetUnavailable, stream_chat
 from curiosity_pet.lookup import filler
-from curiosity_pet.prompts import ABILITY_NOTE, CHILD_RIDDLE_NOTE, CHILD_RIDDLE_REPLY_NOTE, GUESS_SPOKEN, build_messages, character_note
+from curiosity_pet.prompts import (
+    ABILITY_NOTE, CHILD_RIDDLE_NOTE, CHILD_RIDDLE_REPLY_NOTE, GUESS_SPOKEN, QA_LEAD, build_messages, character_note,
+)
 from curiosity_pet.riddles import (
     REPLY_WORDS, TEXT as RIDDLE_TEXT, RiddleGame, child_poses, could_be_told_riddle, has_riddle_content, is_long, word_count,
     looks_like_riddle, wants_another, wants_riddle,
@@ -434,12 +436,21 @@ class Pet:
         source_label = None
         decision = None
         if self.researcher and not riddle_note and not story_note:  # riddles and stories are not looked up
+            # "Let me look it up" as soon as the rule-based screen sees a knowledge question, before the model rewrites
+            # it into a search term: measured 2026-11-22, waiting for the rewrite put the first sound 2.6 to 3.7 s after
+            # the decision. Almost every such question is then looked up; if not, the answer follows as usual.
+            early = (not privacy.original_is_sensitive(question)
+                     and privacy.looks_like_knowledge_question(question, getattr(self.researcher, "family_terms", ()),
+                                                           allow_first_person=True))
+            if early:
+                speak(filler(turn.lang))
             decision = self.researcher.decide(question, turn.lang)
             turn.lookup_reason = decision.reason
             turn.topic = decision.topic
             if decision.go:
-                # A web lookup takes 1 to 2 extra seconds: say something first so the child does not wait in silence
-                speak(filler(turn.lang))
+                # A lookup takes 1 to 2 extra seconds: say something first so the child does not wait in silence
+                if not early:
+                    speak(filler(turn.lang))
                 turn.looked_up = True
                 try:
                     result = self.researcher.fetch(decision, turn.lang)
@@ -450,6 +461,23 @@ class Pet:
                     reference = (result.title, result.text)
                     source_label = search_label(result.host, turn.lang)
                     turn.source = f"{source_label}: {result.title}"
+                    if result.url.startswith("qa:") and not cancelled():
+                        # A parent-approved answer is said word for word: retold by the model it was right too, but
+                        # no longer exactly what the parent approved, and 1.9 s slower (evals/faithfulness_eval.py)
+                        turn.route = "qa"
+                        lead = QA_LEAD[turn.lang].format(source=source_label)
+                        sep = "" if turn.lang == "zh" else " "
+                        return self._say_fixed(turn, lead + sep + result.text, t0, topic=turn.topic or "other", speak=speak)
+                    if result.url.startswith(online.URL_PREFIX) and not cancelled():
+                        # The online AI fallback (online.py): its checked answer word for word, after saying where it
+                        # came from; a declined one is never spoken, the fixed "ask your parents" line is
+                        turn.route = "online"
+                        if result.url == online.DECLINED_URL:
+                            turn.source = None
+                            return self._say_fixed(turn, result.text, t0, topic=turn.topic or "other", speak=speak)
+                        sep = "" if turn.lang == "zh" else " "
+                        return self._say_fixed(turn, online.LEAD[turn.lang] + sep + result.text, t0,
+                                               topic=turn.topic or "other", speak=speak, filtered=True)
 
         if riddle_note or story_note:
             knowledge = False
@@ -527,17 +555,22 @@ class Pet:
             self.end_session("bedtime")
         return turn
 
-    def _say_fixed(self, turn: Turn, text: str, t0: float, topic: str, speak, force_question: bool = False) -> Turn:
-        """Speak program-made text (riddle, arithmetic) without the model, keeping history and records in step."""
+    def _say_fixed(self, turn: Turn, text: str, t0: float, topic: str, speak, force_question: bool = False,
+                   filtered: bool = False) -> Turn:
+        """Speak program-made text (riddle, arithmetic) without the model, keeping history and records in step.
+        filtered: text the program did not write (the online AI's answer) goes through the same per-sentence filters
+        as the model's answers (blocked words, the guard, no praise or questions)."""
         turn.answer = text
         turn.topic = topic
         # Program-made text is deliberate: a riddle, or a hint phrased as a question, is never filtered out.
         # One splitter instance: feed then flush, so a final English sentence without a trailing space is kept.
         fixed = SentenceSplitter(merge_short_first=False)
         for sentence in fixed.feed(text) + fixed.flush():
-            speak(sentence, force_question=True)
+            speak(sentence, force_question=not filtered)
         turn.total_s = time.perf_counter() - t0
-        self.history += [{"role": "user", "content": turn.question}, {"role": "assistant", "content": "".join(turn.sentences)}]
+        said = [x for x in turn.sentences if x != filler(turn.lang)]  # an approved Q&A answer follows "let me look it up"
+        self.history += [{"role": "user", "content": turn.question},
+                         {"role": "assistant", "content": ("" if turn.lang == "zh" else " ").join(said)}]
         self.history = self.history[-MAX_HISTORY_MESSAGES:]
         self.followup.after_turn(asked=False)
         self._record(turn)

@@ -2,16 +2,22 @@
 by the parent before the child hears them (CLAUDE.md "Knowledge base", source priority 1).
 
 Seed files live in the repo (data/qa_zh.json, data/qa_en.json). The parent's verdicts live outside git in
-DATA_DIR/library/qa_status.json, so every family reviews its own copy. Every entry starts as "pending" and is never
+DATA_DIR/library/qa_status.json (with any answer text or extra phrasings the parent wrote; the seed is never changed),
+so every family reviews its own copy. Every entry starts as "pending" and is never
 served until approved; a rejected entry is never served. Approvals take effect at once (the status file is re-read
 when it changes), with no rebuild and no server restart.
+
+Online candidates: an answer from the online AI fallback (online.py) that passed the local checks and was spoken is
+also saved, pending, to DATA_DIR/library/qa_online.json (outside git; the question is the checked search term, never
+the child's words). The review page lists these first; once approved, the same question is answered from here, offline.
 
 Kinds:
   qa           a question and its answer ("为什么天空是蓝色的?")
   poem_note    the meaning of a primary-school poem, attached when the child asks what a poem means
   idiom_story  the story of an idiom in kid words, attached when the child asks for it
 
-Review:  uv run pet-library qa stats | list [--status pending] [--lang zh] [--kind qa] | show ID
+Review:  uv run pet-review    (web page on this Mac only, http://127.0.0.1:8732: approve, edit the answer, add phrasings)
+         uv run pet-library qa stats | list [--status pending] [--lang zh] [--kind qa] | show ID
          uv run pet-library qa review [--lang zh]      (one entry at a time: a = approve, r = reject, s = skip, q = quit)
          uv run pet-library qa approve ID... | reject ID...
 """
@@ -54,6 +60,8 @@ ZH_STOP = set("为什么 为啥 什么 怎么 怎么样 是不是 有没有 能�
               "是 会 要 能 都 还 那 那么 这 这个 那个 一个 个 些 我 你 他 她 它 我们 你们 他们 想 问 知道 请问 告诉 说 一下 "
               "有 在 和 跟 就 也 又 很 太 可以 为 被 把 让 到 去 来 着 过 呢 么 啦 哦 嗯".split())
 _jieba = None
+# Who is asking, not what: "小朋友为什么要换牙?" asks "为什么会换牙?" (measured: these words blocked the match)
+GENERIC_ZH = re.compile("小朋友|小孩子|小孩|孩子|儿童|小宝宝|宝宝|大家|人们")
 
 
 def _zh_tokens(text: str) -> set:
@@ -66,7 +74,8 @@ def _zh_tokens(text: str) -> set:
 
         jieba.setLogLevel(logging.ERROR)
         _jieba = jieba
-    han = re.sub(r"[^\u4e00-\u9fff]", " ", text)
+    han = re.sub(r"[^\u4e00-\u9fff]", " ", GENERIC_ZH.sub(" ", text))
+    han = re.sub(r"([\u4e00-\u9fff])\1", r"\1", han)  # child talk doubles words: 蓝蓝的 -> 蓝的
     return {w for w in _jieba.cut_for_search(han) if w.strip() and w not in ZH_STOP}
 
 
@@ -100,10 +109,23 @@ def similarity(child: str, phrase: str, lang: str) -> float:
     return 2 * shared / (len(a) + len(b))
 
 
+def char_similarity(child: str, phrase: str) -> float:
+    """Dice over the characters of the content words, for Chinese: "天为什么是蓝的" and "为什么天空是蓝色的?" share no
+    word (天/天空, 蓝/蓝色) but two characters. Only proposes candidates; the local model still judges them."""
+    a = set("".join(_zh_tokens(child)))
+    b = set("".join(_zh_tokens(phrase)))
+    shared = len(a & b)
+    return 2 * shared / (len(a) + len(b)) if shared >= 2 else 0.0
+
+
+CHAR_WEIGHT = 0.9  # a character match never counts as exact (exact needs 1.0), so it always goes to the judge
+
+
 class QAStore:
-    def __init__(self, seed_dir: Path = SEED_DIR, status_path: Path = STATUS_PATH):
+    def __init__(self, seed_dir: Path = SEED_DIR, status_path: Path = STATUS_PATH, online_path: Path | None = None):
         self.seed_dir = Path(seed_dir)
         self.status_path = Path(status_path)
+        self.online_path = Path(online_path) if online_path else self.status_path.parent / "qa_online.json"
         self._entries: dict[str, QA] | None = None
         self._status: dict = {}
         self._status_mtime = None
@@ -121,7 +143,35 @@ class QAStore:
                     qa = QA(id=e["id"], lang=lang, q=e["q"], a=e["a"], kind=e.get("kind", "qa"), topic=e.get("topic", ""),
                             alt=list(e.get("alt", [])), ref=e.get("ref", ""), check=e.get("check", ""))
                     self._entries[qa.id] = qa
+            for e in self._online():
+                self._entries[e["id"]] = QA(id=e["id"], lang=e["lang"], q=e["q"], a=e["a"], topic="online",
+                                            check=e.get("check", ""))
         return self._entries
+
+    def _online(self) -> list:
+        try:
+            data = json.loads(self.online_path.read_text(encoding="utf-8"))
+            return [e for e in data if isinstance(e, dict) and {"id", "lang", "q", "a"} <= set(e)]
+        except (OSError, ValueError):
+            return []
+
+    def add_online(self, lang: str, q: str, a: str, model: str, now=None) -> str | None:
+        """Keep a used online answer as a pending candidate for review. Returns its id, or None if already there."""
+        import hashlib
+
+        qa_id = f"{lang}-online-{hashlib.sha1(q.encode()).hexdigest()[:10]}"
+        if qa_id in self.entries():
+            return None
+        day = time.strftime("%Y-%m-%d", time.localtime(now or time.time()))
+        entry = {"id": qa_id, "lang": lang, "q": q, "a": a,
+                 "check": f"Answer from the online AI ({model}) on {day}, spoken after the local checks; not reviewed yet"}
+        data = self._online() + [entry]
+        self.online_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.online_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(self.online_path)
+        self._entries[qa_id] = QA(id=qa_id, lang=lang, q=q, a=a, topic="online", check=entry["check"])
+        return qa_id
 
     def _statuses(self) -> dict:
         try:
@@ -140,7 +190,13 @@ class QAStore:
     def status(self, qa_id: str) -> str:
         return self._statuses().get(qa_id, {}).get("status", "pending")
 
-    def set_status(self, ids, status: str) -> int:
+    def reviewer(self, qa_id: str) -> str | None:
+        """Who approved or rejected the entry; decisions recorded before the field existed were the parent's."""
+        record = self._statuses().get(qa_id, {})
+        return record.get("by", "parent") if record.get("status") in ("approved", "rejected") else None
+
+    def set_status(self, ids, status: str, by: str = "parent") -> int:
+        """by: who decided ("parent", or "claude" when the parent delegated the review); reports count them apart."""
         assert status in STATUSES
         known = self.entries()
         data = dict(self._statuses())
@@ -148,20 +204,68 @@ class QAStore:
         for qa_id in ids:
             if qa_id not in known:
                 continue
-            if status == "pending":
-                data.pop(qa_id, None)
+            record = {k: v for k, v in data.get(qa_id, {}).items() if k in ("a", "alt", "drop_alt")}  # edits stay
+            if status != "pending" or record:
+                data[qa_id] = {**record, "status": status, "by": by, "at": time.strftime("%Y-%m-%d %H:%M")}
             else:
-                data[qa_id] = {"status": status, "at": time.strftime("%Y-%m-%d %H:%M")}
+                data.pop(qa_id, None)
             n += 1
+        self._write(data)
+        return n
+
+    def edit(self, qa_id: str, a: str | None = None, alt: list | None = None, drop_alt: list | None = None) -> bool:
+        """The parent's own answer text and extra phrasings for an entry, kept in the status file (the seed in the repo
+        is never changed). An empty answer or the seed's own text removes the edit."""
+        seed = self.entries().get(qa_id)
+        if seed is None:
+            return False
+        data = dict(self._statuses())
+        record = dict(data.get(qa_id, {"status": "pending"}))
+        if a is not None:
+            a = a.strip()
+            if a and a != seed.a:
+                record["a"] = a
+            else:
+                record.pop("a", None)
+        if alt is not None:
+            extra = [x.strip() for x in alt if x.strip() and x.strip() not in seed.alt and x.strip() != seed.q]
+            if extra:
+                record["alt"] = list(dict.fromkeys(extra))
+            else:
+                record.pop("alt", None)
+        if drop_alt is not None:  # seed phrasings that ask something else (they made wrong matches)
+            drop = [x for x in drop_alt if x in seed.alt]
+            if drop:
+                record["drop_alt"] = drop
+            else:
+                record.pop("drop_alt", None)
+        record["at"] = time.strftime("%Y-%m-%d %H:%M")
+        data[qa_id] = record
+        self._write(data)
+        return True
+
+    def _write(self, data: dict) -> None:
         self.status_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.status_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(self.status_path)
         self._status_mtime = None
-        return n
+
+    def effective(self, qa_id: str) -> QA | None:
+        """The entry as the child hears it: the parent's answer text and extra phrasings applied."""
+        from dataclasses import replace
+
+        e = self.entries().get(qa_id)
+        if e is None:
+            return None
+        record = self._statuses().get(qa_id, {})
+        if not record.get("a") and not record.get("alt") and not record.get("drop_alt"):
+            return e
+        kept = [x for x in e.alt if x not in record.get("drop_alt", [])]
+        return replace(e, a=record.get("a") or e.a, alt=[*kept, *record.get("alt", [])])
 
     def approved(self, lang: str | None = None, kind: str | None = None) -> list[QA]:
-        return [e for e in self.entries().values()
+        return [self.effective(e.id) for e in self.entries().values()
                 if (lang is None or e.lang == lang) and (kind is None or e.kind == kind) and self.status(e.id) == "approved"]
 
     # ---------- use ----------
@@ -170,6 +274,8 @@ class QAStore:
         scored = []
         for e in self.approved(lang, "qa"):
             score = max(similarity(question, p, lang) for p in [e.q, *e.alt])
+            if lang == "zh" and score < floor:
+                score = max(score, CHAR_WEIGHT * max(char_similarity(question, p) for p in [e.q, *e.alt]))
             if score >= floor:
                 scored.append((score, e))
         scored.sort(key=lambda x: -x[0])

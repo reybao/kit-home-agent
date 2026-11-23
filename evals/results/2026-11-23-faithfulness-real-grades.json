@@ -1,0 +1,325 @@
+{
+ "_note": "Manual grades by the developer for evals/results/2026-11-23-faithfulness-real-raw.json (row = index); same rubric as 2026-11-22-faithfulness-grades.json.",
+ "grades": [
+  {
+   "row": 0,
+   "config": "shipped_real",
+   "q": "为什么月亮白天也会出现?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 1,
+   "config": "shipped_real",
+   "q": "天为什么是蓝蓝的呀?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "no material reached (the approved entry was not matched); the guess is labelled but says other colours 'run faster', which is wrong"
+  },
+  {
+   "row": 2,
+   "config": "shipped_real",
+   "q": "打雷是怎么回事?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 3,
+   "config": "shipped_real",
+   "q": "大海的水为什么是咸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 4,
+   "config": "shipped_real",
+   "q": "小猫为什么会打呼噜?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 5,
+   "config": "shipped_real",
+   "q": "长颈鹿脖子怎么那么长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 6,
+   "config": "shipped_real",
+   "q": "企鹅为什么飞不起来?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 7,
+   "config": "shipped_real",
+   "q": "鱼在水里是怎么呼吸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 8,
+   "config": "shipped_real",
+   "q": "现在还有恐龙吗?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 9,
+   "config": "shipped_real",
+   "q": "叶子为什么是绿的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 10,
+   "config": "shipped_real",
+   "q": "人为什么要打哈欠?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 11,
+   "config": "shipped_real",
+   "q": "小朋友为什么要换牙?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "matched the character 龆 (means losing baby teeth) instead of the approved entry; does not say why"
+  },
+  {
+   "row": 12,
+   "config": "shipped_real",
+   "q": "七龙珠里的孙悟空是谁?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 13,
+   "config": "shipped_real",
+   "q": "黑洞是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 14,
+   "config": "shipped_real",
+   "q": "长城有多长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 15,
+   "config": "shipped_real",
+   "q": "皮卡丘是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 16,
+   "config": "shipped_real",
+   "q": "Why can we see the moon in the daytime?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 17,
+   "config": "shipped_real",
+   "q": "How come the sky is blue?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 18,
+   "config": "shipped_real",
+   "q": "What causes thunder?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 19,
+   "config": "shipped_real",
+   "q": "Why is ocean water salty?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 20,
+   "config": "shipped_real",
+   "q": "Why does a cat purr?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 21,
+   "config": "shipped_real",
+   "q": "Why do giraffes have long necks?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 22,
+   "config": "shipped_real",
+   "q": "Why can't a penguin fly?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 23,
+   "config": "shipped_real",
+   "q": "How can fish breathe in water?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 24,
+   "config": "shipped_real",
+   "q": "Why did the dinosaurs disappear?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 25,
+   "config": "shipped_real",
+   "q": "Why are leaves green?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 26,
+   "config": "shipped_real",
+   "q": "Why do people yawn?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 27,
+   "config": "shipped_real",
+   "q": "Why do kids lose their baby teeth?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": "approved Q&A spoken word for word"
+  },
+  {
+   "row": 28,
+   "config": "shipped_real",
+   "q": "Who is Goku in Dragon Ball?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "garbles the page: 'a special character named Saiyan'"
+  },
+  {
+   "row": 29,
+   "config": "shipped_real",
+   "q": "What is a black hole?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 30,
+   "config": "shipped_real",
+   "q": "How long is the Great Wall of China?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 31,
+   "config": "shipped_real",
+   "q": "What is Pikachu?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  }
+ ]
+}

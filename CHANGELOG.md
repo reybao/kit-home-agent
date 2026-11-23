@@ -3,6 +3,44 @@
 All notable changes. Dates are when the work was done; details and reasons are in [docs/DECISIONS.md](docs/DECISIONS.md),
 measured numbers in [evals/results/](evals/results/).
 
+## 2026-11-23: library safety, Q&A matching, online AI fallback (experimental)
+
+- Library: articles with sexual or adult content are never used; a Chinese Wikipedia article about a film, magazine or
+  other work is used only on an exact title match, when a work was asked about, or for a children's work (a lookup
+  had cited an adult men's magazine). Ranking check still 53/53.
+- Q&A: the remaining 681 entries reviewed by Claude at the parent's request, recorded as `"by": "claude"`; Chinese
+  matching ignores "小朋友/孩子", counts "蓝蓝" as "蓝", and backs up words with characters (zh right 35 to 56 of 120).
+- Online AI fallback (`online.py`, off by default): last source, knowledge questions only, sends only the checked
+  search term, checks the answer on the Mac, says it came from "another AI online", logs every call (`pet-log`,
+  7 days), daily cap; spoken answers become pending Q&A entries listed first on the review page.
+- `evals/online_eval.py`; real use and coverage written up in
+  [evals/results/2026-11-23-usage-and-coverage.md](evals/results/2026-11-23-usage-and-coverage.md).
+
+## 2026-11-22: latency, privacy checks, acceptance checklist
+
+- "Let me look it up" plays before the search-term step, not after it: first sound on lookup questions 3.7 s to 1.2 s
+  median ([latency summary](evals/results/2026-11-22-latency-summary.md)); the answer itself still comes at about 7.8 s.
+- Deleted text is overwritten in the database file (`secure_delete`), and the server compacts the file at start:
+  purged answers had stayed readable in free pages ([privacy verification](evals/results/2026-11-22-privacy-verification.md)).
+- `evals/network_audit.py`: runs the real engine and records every outgoing connection and request body.
+- `evals/acceptance.py`: one-command acceptance checklist.
+- `pet-watchdog` (launchd, every 2 minutes): one Telegram message to the parents when Kit or Ollama is down, one when
+  it is back; no child data; `"downtime_alert": false` turns it off.
+
+## 2026-11-22: answer faithfulness
+
+Measured in [evals/results/2026-11-22-faithfulness-summary.md](evals/results/2026-11-22-faithfulness-summary.md)
+(32 developer-written questions, page and spoken answer graded separately).
+- Parent-approved Q&A answers are spoken word for word instead of retold by the model.
+- Library pages: the model first checks whether the page answers, says so when it does not, and marks the rest as a
+  guess ("found it" without support: 8 of 32 answers before, 1 of 32 after).
+- General questions in the first person ("Why can we see the moon…") may use the local library; still never online.
+- Close approved Q&A entries are offered even when no search term can be made.
+- "小朋友" and "baby teeth" no longer count as family words.
+- Parent review page (`uv run pet-review`, http://127.0.0.1:8732, this Mac only; the iPad cannot reach it): approve,
+  edit or reject Q&A answers and add phrasings. Batch 1 is 100 entries: those close to questions the child actually
+  asked (computed locally, never stored), those in the faithfulness evaluation, then one per topic in turn.
+
 ## 2026-10-23 to 2026-10-24: first real use and the fixes it led to
 
 The child used the pet for two days on the iPad (and once on a watch). Every change below comes from her real sessions or

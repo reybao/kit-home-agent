@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Downtime alert: checks Kit and Ollama every 2 minutes and tells the parents on Telegram once per outage
+     (src/curiosity_pet/watchdog.py). Filled in and installed by scripts/install_services.sh. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.curiositypet.watchdog</string>
+  <key>ProgramArguments</key>
+  <array><string>__PROJECT__/.venv/bin/pet-watchdog</string></array>
+  <key>WorkingDirectory</key><string>__PROJECT__</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PET_DATA_DIR</key><string>__DATA_DIR__</string>
+  </dict>
+  <key>StartInterval</key><integer>120</integer>
+  <key>StandardOutPath</key><string>__LOG_DIR__/watchdog.log</string>
+  <key>StandardErrorPath</key><string>__LOG_DIR__/watchdog.log</string>
+</dict>
+</plist>

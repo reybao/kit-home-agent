@@ -1,0 +1,197 @@
+{
+ "label": "idle, early filler",
+ "rows": [
+  {
+   "run": 0,
+   "kind": "first",
+   "q": "为什么月亮白天也会出现?",
+   "heard": "为什么月亮白天也会出现？",
+   "latency_s": 1.2488199579529464,
+   "answer_s": 6.119064416270703
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "蚂蚁为什么排队走路?",
+   "heard": "蚂蚁为什么排队走路？",
+   "latency_s": 1.212838042061776,
+   "answer_s": 6.743701749946922
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "彩虹是怎么来的?",
+   "heard": "彩虹是怎么来的？",
+   "latency_s": 1.1296583330258727,
+   "answer_s": 8.108930167276412
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "Why is the sky blue?",
+   "heard": "Why is the sky blue?",
+   "latency_s": 1.2671907497569919,
+   "answer_s": 8.18577937502414
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "How do fish breathe under water?",
+   "heard": "How do fish breathe underwater?",
+   "latency_s": 1.1727688340470195,
+   "answer_s": 7.51789449993521
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "Where does rain come from?",
+   "heard": "Where does rain come from?",
+   "latency_s": 1.2037423332221806,
+   "answer_s": 7.0472234999760985
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "恐龙为什么会 extinct 呢?",
+   "heard": "恐龙为什么会 extinction 呢？",
+   "latency_s": 1.2319299997761846,
+   "answer_s": 7.5978550827130675
+  },
+  {
+   "run": 0,
+   "kind": "cold",
+   "q": "Why do 熊猫 eat bamboo all day?",
+   "heard": "Why do熊猫eat bamboo all day?",
+   "latency_s": 1.3134824172593653,
+   "answer_s": 9.400522166863084
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "为什么月亮白天也会出现?",
+   "heard": "为什么月亮白天也会出现？",
+   "latency_s": 1.1549154166132212,
+   "answer_s": 7.6695907497778535
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "蚂蚁为什么排队走路?",
+   "heard": "蚂蚁为什么排队走路？",
+   "latency_s": 1.1964477091096342,
+   "answer_s": 7.885805249679834
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "彩虹是怎么来的?",
+   "heard": "彩虹是怎么来的？",
+   "latency_s": 1.1288632908836007,
+   "answer_s": 7.187569750007242
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "Why is the sky blue?",
+   "heard": "Why is the sky blue?",
+   "latency_s": 1.2315421248786151,
+   "answer_s": 8.423016958869994
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "How do fish breathe under water?",
+   "heard": "How do fish breathe underwater?",
+   "latency_s": 1.175106333103031,
+   "answer_s": 8.85259454138577
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "Where does rain come from?",
+   "heard": "Where does rain come from?",
+   "latency_s": 1.2072299593128264,
+   "answer_s": 8.648618042003363
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "恐龙为什么会 extinct 呢?",
+   "heard": "恐龙为什么会 extinction 呢？",
+   "latency_s": 1.1760390419512987,
+   "answer_s": 8.754013166762888
+  },
+  {
+   "run": 1,
+   "kind": "repeat",
+   "q": "Why do 熊猫 eat bamboo all day?",
+   "heard": "Why do熊猫eat bamboo all day?",
+   "latency_s": 1.2596733747050166,
+   "answer_s": 8.161204083822668
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "为什么月亮白天也会出现?",
+   "heard": "为什么月亮白天也会出现？",
+   "latency_s": 1.199690583627671,
+   "answer_s": 8.197286958806217
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "蚂蚁为什么排队走路?",
+   "heard": "蚂蚁为什么排队走路？",
+   "latency_s": 1.1983041251078248,
+   "answer_s": 7.312715792097151
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "彩虹是怎么来的?",
+   "heard": "彩虹是怎么来的？",
+   "latency_s": 1.1277065421454608,
+   "answer_s": 7.994289084337652
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "Why is the sky blue?",
+   "heard": "Why is the sky blue?",
+   "latency_s": 1.2236380828544497,
+   "answer_s": 7.725971458014101
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "How do fish breathe under water?",
+   "heard": "How do fish breathe underwater?",
+   "latency_s": 1.180551249999553,
+   "answer_s": 7.447126917075366
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "Where does rain come from?",
+   "heard": "Where does rain come from?",
+   "latency_s": 1.2077966667711735,
+   "answer_s": 7.6977444579824805
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "恐龙为什么会 extinct 呢?",
+   "heard": "恐龙为什么会 extinction 呢？",
+   "latency_s": 1.1707287076860666,
+   "answer_s": 7.2844234998337924
+  },
+  {
+   "run": 2,
+   "kind": "repeat",
+   "q": "Why do 熊猫 eat bamboo all day?",
+   "heard": "Why do熊猫eat bamboo all day?",
+   "latency_s": 1.2432134998962283,
+   "answer_s": 9.478369915857911
+  }
+ ]
+}

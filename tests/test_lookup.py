@@ -66,6 +66,49 @@ def test_personal_sentences_never_reach_the_model_or_network(text):
     assert rw.calls == []  # blocked by the coarse filter, rewrite was never even called
 
 
+class LocalOnly:
+    name, local = "library", True
+
+    def search(self, query, lang):
+        return []
+
+
+class Online:
+    name = "wikipedia"
+
+    def __init__(self):
+        self.queries = []
+
+    def search(self, query, lang):
+        self.queries.append(query)
+        return []
+
+
+def test_first_person_general_question_uses_only_the_local_library():
+    web = Online()
+    rw = fake_rewrite({"kind": "knowledge", "topic": "space", "query": "moon daytime"})
+    r = Researcher(store=None, enabled=True, contact="pet@example.org", rewrite=rw, providers=[LocalOnly(), web], qa_judge=None)
+    d = r.decide("Why can we see the moon in the daytime?", "en")
+    assert d.go and not d.online
+    r.fetch(d, "en")
+    assert web.queries == []  # never searched online
+
+
+def test_first_person_question_without_a_library_is_not_looked_up():
+    rw = fake_rewrite({"kind": "knowledge", "topic": "space", "query": "moon daytime"})
+    r = Researcher(store=None, enabled=True, contact="pet@example.org", rewrite=rw, providers=[Online()], qa_judge=None)
+    assert not r.decide("Why can we see the moon in the daytime?", "en").go
+    assert rw.calls == []
+
+
+def test_first_person_feelings_still_stay_out_of_lookup():
+    rw = fake_rewrite({"kind": "knowledge", "topic": "other", "query": "x"})
+    r = Researcher(store=None, enabled=True, contact="pet@example.org", rewrite=rw, providers=[LocalOnly()], qa_judge=None)
+    for text in ("我今天好难过", "我讨厌弟弟", "别告诉妈妈好吗"):
+        assert not r.decide(text, "zh").go
+    assert rw.calls == []
+
+
 def test_sensitive_original_stays_offline_without_calling_model():
     rw = fake_rewrite({"kind": "knowledge", "topic": "other", "query": "死亡"})
     assert not researcher(rw).decide("人死了会去哪里?", "zh").go
@@ -181,6 +224,56 @@ def test_pet_says_filler_then_answers_from_reference(monkeypatch):
     assert "孙悟空是《七龙珠》的主角" in user_msg and "维基百科" in user_msg
     # The reference material is used for this turn only and does not enter history
     assert all("参考资料" not in m["content"] for m in pet.history)
+
+
+def test_approved_answer_is_spoken_word_for_word_without_the_model(monkeypatch):
+    def no_model(msgs):
+        raise AssertionError("the model must not retell an approved answer")
+
+    monkeypatch.setattr(pipeline, "stream_chat", no_model)
+    approved = wiki.WikiResult(title="为什么白天也能看到月亮?", text="月亮绕着地球转,有些日子它白天也挂在天上。",
+                               url="qa:zh-qa-279", host="library")
+    r = researcher(fake_rewrite({}))
+    monkeypatch.setattr(r, "decide", lambda q, lang: lookup.Decision(True, "", query=approved.title, kind="knowledge",
+                                                                      online=False, intent="qa", entry=approved))
+    tts = FakeTTS()
+    pet = Pet(asr=None, tts=tts, player=FakePlayer(), researcher=r)
+    turn = pet.answer("为什么月亮白天也会出现?")
+    assert turn.route == "qa" and turn.answer == "我在小图书馆里查到:" + approved.text
+    assert "".join(tts.spoken[1:]) == turn.answer  # after the filler, exactly the approved text
+    assert pet.history[-1]["content"] == turn.answer
+
+
+def test_reference_note_asks_the_model_to_say_when_the_material_does_not_answer():
+    from curiosity_pet.prompts import build_messages
+
+    zh = build_messages("为什么月亮白天也会出现?", "zh", [], reference=("月球", "月球是地球唯一的天然卫星。"), source="小图书馆")
+    assert "小图书馆里没写这个" in zh[-1]["content"] and "不要加资料里没有的原因" in zh[-1]["content"]
+    en = build_messages("Why is the sky blue?", "en", [], reference=("Sky", "The sky is blue."), source="my library")
+    assert "I couldn't find that in my library" in en[-1]["content"]
+
+
+def test_filler_is_said_before_the_model_rewrites_the_question(monkeypatch):
+    monkeypatch.setattr(pipeline, "stream_chat", lambda msgs: iter(["月亮绕着地球转。"]))
+    tts = FakeTTS()
+    spoken_at_rewrite = []
+
+    def rewrite(question, lang):
+        spoken_at_rewrite.append(list(tts.spoken))
+        return {"kind": "knowledge", "topic": "space", "query": "月亮 白天"}
+
+    pet = Pet(asr=None, tts=tts, player=FakePlayer(), researcher=researcher(rewrite))
+    pet.answer("为什么月亮白天也会出现?")
+    assert spoken_at_rewrite == [[FILLER["zh"]]]
+    assert tts.spoken.count(FILLER["zh"]) == 1  # said once, not again when the lookup goes ahead
+
+
+def test_no_early_filler_for_sensitive_or_personal_talk(monkeypatch):
+    monkeypatch.setattr(pipeline, "stream_chat", lambda msgs: iter(["嗯。"]))
+    for text in ("为什么会有地震?", "我今天好难过"):
+        tts = FakeTTS()
+        Pet(asr=None, tts=tts, player=FakePlayer(), researcher=researcher(fake_rewrite({}))).answer(text)
+        assert FILLER["zh"] not in tts.spoken
 
 
 def test_pet_answers_normally_when_not_looking_up(monkeypatch):

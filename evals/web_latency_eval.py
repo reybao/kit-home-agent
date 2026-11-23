@@ -5,7 +5,16 @@ and records the time from "last speech sample sent" to "first sentence audio rec
 Excludes the Wi-Fi and Tailscale transport between the iPad and the Mac (typically a few to tens of milliseconds on a LAN).
 
 Start the server first: uv run pet-server
-Usage:    uv run python evals/web_latency_eval.py [--url ws://127.0.0.1:8730/ws]
+Usage:    uv run python evals/web_latency_eval.py [--url ws://127.0.0.1:8730/ws] [--runs 3] [--label idle] [--json out.json]
+
+Point it at a separate test instance, not the child's service, so the test questions are not recorded as her usage:
+    PET_DATA_DIR=<test dir> PET_SERVER_PORT=8740 PET_WATCH_PORT=8741 uv run pet-server
+(the test dir links the real library and copies settings.json with call_parent switched off).
+
+Reported separately (median, p90, max):
+  first turn   the first question after the service started (model just loaded)
+  cold         the first time each question is asked
+  repeat       the same question asked again (the model can reuse more of its work)
 """
 
 import argparse
@@ -47,7 +56,8 @@ def synthesize_questions():
 async def one_turn(ws, pcm):
     """Send and receive in parallel: sending runs at real-time speed and stops as soon as the server decides the utterance is over (state=thinking)."""
     stream = np.concatenate([pcm, np.zeros(int(1.5 * SR), dtype="<i2")])
-    t = {"speech_end": None, "first_audio": None}
+    t = {"speech_end": None, "first_audio": None, "first_answer": None}
+    pending = {"filler": False}
     thinking = asyncio.Event()
     heard = {"text": ""}
 
@@ -65,9 +75,14 @@ async def one_turn(ws, pcm):
         while True:
             m = await ws.recv()
             if isinstance(m, bytes):
-                t["first_audio"] = t["first_audio"] or time.perf_counter()
+                now = time.perf_counter()
+                t["first_audio"] = t["first_audio"] or now
+                if not pending["filler"]:
+                    t["first_answer"] = t["first_answer"] or now
                 continue
             msg = json.loads(m)
+            if msg.get("type") == "sentence":
+                pending["filler"] = is_filler(msg["text"])
             if msg == {"type": "state", "state": "thinking"}:
                 thinking.set()
             elif msg["type"] == "heard":
@@ -80,31 +95,63 @@ async def one_turn(ws, pcm):
     while json.loads(await ws.recv()) != {"type": "state", "state": "listening"}:
         pass
     latency = t["first_audio"] - t["speech_end"] if t["first_audio"] else None
-    return heard["text"], latency
+    answer = t["first_answer"] - t["speech_end"] if t["first_answer"] else None
+    return heard["text"], latency, answer
 
 
-async def main_async(url):
+def is_filler(text):
+    """"Let me look it up" and "I'm not sure, this is my guess": said before the answer itself."""
+    from curiosity_pet.lookup import FILLER
+    from curiosity_pet.prompts import GUESS_SPOKEN
+
+    return text.strip() in {*FILLER.values(), *GUESS_SPOKEN.values()}
+
+
+def pct(xs, p):
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(round(p / 100 * (len(xs) - 1))))]
+
+
+def summary(label, xs):
+    if not xs:
+        return f"| {label} | 0 | - | - | - | - |"
+    return (f"| {label} | {len(xs)} | {statistics.median(xs):.2f} | {pct(xs, 90):.2f} | {max(xs):.2f} | "
+            f"{sum(x <= BUDGET_S for x in xs)}/{len(xs)} |")
+
+
+async def main_async(url, runs, label, out):
     clips = synthesize_questions()
     rows = []
     origin = "http://" + url.split("//", 1)[1].split("/", 1)[0]
     async with websockets.connect(url, origin=origin, max_size=None) as ws:
         assert json.loads(await ws.recv())["state"] == "listening"
-        for runs in range(2):
-            for q, pcm in clips:
-                heard, latency = await one_turn(ws, pcm)
-                rows.append((q, heard, latency))
-                print(f"{latency:5.2f}s  {q}  ->  {heard}")
-    lat = [r[2] for r in rows if r[2] is not None]
-    print(
-        f"\nSpeak (end of speech to first sentence audio) median {statistics.median(lat):.2f}s,max {max(lat):.2f}s,"
-        f"{sum(x <= BUDGET_S for x in lat)}/{len(lat)} runs within {BUDGET_S:.0f} s"
-    )
+        for run in range(runs):
+            for i, (q, pcm) in enumerate(clips):
+                heard, latency, answer = await one_turn(ws, pcm)
+                kind = "first" if run == 0 and i == 0 else ("cold" if run == 0 else "repeat")
+                rows.append({"run": run, "kind": kind, "q": q, "heard": heard, "latency_s": latency, "answer_s": answer})
+                nan = float("nan")
+                print(f"{kind:6} first sound {latency or nan:5.2f}s  answer {answer or nan:5.2f}s  {q}  ->  {heard}", flush=True)
+    for key, what in (("latency_s", "first sound (may be \"let me look it up\")"), ("answer_s", "first sentence of the answer itself")):
+        lat = lambda k: [r[key] for r in rows if r["kind"] in k and r[key] is not None]  # noqa: E731
+        print(f"\n{label}: end of speech to {what} (s)\n")
+        print("| Turns | n | Median | p90 | Max | Within 3 s |\n|---|---|---|---|---|---|")
+        for name, kinds in (("first turn", ("first",)), ("cold", ("first", "cold")), ("repeat", ("repeat",)),
+                            ("all", ("first", "cold", "repeat"))):
+            print(summary(name, lat(kinds)))
+    if out:
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump({"label": label, "rows": rows}, f, ensure_ascii=False, indent=1)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="ws://127.0.0.1:8730/ws")
-    asyncio.run(main_async(ap.parse_args().url))
+    ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--label", default="")
+    ap.add_argument("--json")
+    a = ap.parse_args()
+    asyncio.run(main_async(a.url, a.runs, a.label, a.json))
 
 
 if __name__ == "__main__":

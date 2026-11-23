@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kit 答案审核</title>
+<style>
+  :root { --bg: #f6f5f2; --card: #fff; --ink: #1f2328; --muted: #6b6f76; --line: #e3e1dc; --ok: #1f7a4d; --ok-bg: #e5f4ec;
+          --no: #a33a2b; --no-bg: #f8e7e4; --accent: #3b5bdb; --warn-bg: #fff4d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #17181a; --card: #222427; --ink: #e8e6e3; --muted: #9a9ea6; --line: #34373b; --ok: #6fd39d; --ok-bg: #1d3328;
+            --no: #f08f80; --no-bg: #3a2320; --accent: #8ca2ff; --warn-bg: #3a321b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "PingFang SC", system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  header h1 { margin: 0 0 6px; font-size: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .progress { flex: 1 1 200px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .progress > div { height: 100%; background: var(--ok); width: 0; transition: width .3s; }
+  .stat { color: var(--muted); font-size: 14px; }
+  select, button, input, textarea { font: inherit; color: inherit; }
+  select { padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); }
+  main { max-width: 820px; margin: 0 auto; padding: 16px; }
+  .note { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .card.approved { border-left: 5px solid var(--ok); }
+  .card.rejected { border-left: 5px solid var(--no); opacity: .7; }
+  .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .tag { padding: 1px 8px; border-radius: 10px; background: var(--line); }
+  .tag.asked { background: var(--warn-bg); color: var(--ink); }
+  .tag.s-approved { background: var(--ok-bg); color: var(--ok); }
+  .tag.s-rejected { background: var(--no-bg); color: var(--no); }
+  .q { font-size: 18px; font-weight: 600; margin: 2px 0 4px; }
+  .alt { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  textarea { width: 100%; min-height: 76px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); resize: vertical; }
+  input[type=text] { width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  .check { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .edited { font-size: 13px; color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); cursor: pointer; }
+  button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+  button.no { color: var(--no); }
+  button:disabled { opacity: .5; cursor: default; }
+  .saved { font-size: 13px; color: var(--ok); align-self: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Kit 答案审核</h1>
+  <div class="bar">
+    <select id="view">
+      <option value="batch">第一批(先审这些)</option>
+      <option value="pending">全部待审</option>
+      <option value="approved">已通过</option>
+      <option value="rejected">不用的</option>
+      <option value="all">全部</option>
+    </select>
+    <select id="lang"><option value="">中英都看</option><option value="zh">只看中文</option><option value="en">只看英文</option></select>
+    <div class="progress"><div id="prog"></div></div>
+    <span class="stat" id="stat"></span>
+  </div>
+</header>
+<main>
+  <p class="note">只有通过的答案才会被 Kit 说出来,并且是一字不差地念,前面加一句"我在小图书馆里查到:"。可以直接改答案再通过;
+    "也可以这样问"里加上孩子可能的问法,能让 Kit 更容易找到这条。标着"她问过"的,是和她真实问过的问题接近的条目。
+    这个页面只在这台 Mac 上打开,iPad 打不开。</p>
+  <div id="list"></div>
+</main>
+<script>
+let data = null;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const STATUS = { pending: "待审", approved: "已通过", rejected: "不用" };
+
+async function load() {
+  const r = await fetch("/api/entries");
+  data = await r.json();
+  render();
+}
+
+function shown() {
+  const v = $("#view").value, lang = $("#lang").value;
+  return data.entries.filter((e) => (!lang || e.lang === lang) &&
+    (v === "all" || (v === "batch" ? e.batch === 1 : e.status === v)));
+}
+
+function stats() {
+  const c = data.counts, n = data.batch_size;
+  $("#prog").style.width = `${(100 * (c.approved + c.rejected)) / n}%`;
+  $("#stat").textContent = `第一批 ${n} 条:通过 ${c.approved},不用 ${c.rejected},待审 ${c.pending}` +
+    ` | 全部通过 ${data.total.approved}`;
+}
+
+function card(e) {
+  const tags = [`<span class="tag s-${e.status}">${STATUS[e.status]}</span>`, `<span class="tag">${e.lang === "zh" ? "中文" : "英文"}</span>`,
+    `<span class="tag">${esc(e.topic)}</span>`, e.asked ? `<span class="tag asked">她问过</span>` : "", `<span>#${e.rank} · ${e.id}</span>`];
+  return `<div class="card ${e.status}" id="c-${e.id}">
+    <div class="meta">${tags.join("")}</div>
+    <div class="q">${esc(e.q)}</div>
+    <div class="alt">${e.alt.length ? "已有问法:" + e.alt.map(esc).join(" / ") : ""}</div>
+    <label>Kit 会说的答案</label>
+    <textarea data-a>${esc(e.a)}</textarea>
+    ${e.edited ? `<div class="edited">已改过(原文:${esc(e.seed_a)})</div>` : ""}
+    <div class="check">依据:${esc(e.check)}</div>
+    <label>也可以这样问(用 / 分开,可不填)</label>
+    <input type="text" data-alt value="${esc(e.extra_alt.join(" / "))}">
+    <div class="actions">
+      <button class="ok" data-do="approved">通过</button>
+      <button class="no" data-do="rejected">不用</button>
+      ${e.status !== "pending" ? `<button data-do="pending">改回待审</button>` : ""}
+      <span class="saved" data-saved></span>
+    </div>
+  </div>`;
+}
+
+function render() {
+  stats();
+  const rows = shown();
+  $("#list").innerHTML = rows.length ? rows.map(card).join("") : `<p class="note">这里没有条目。</p>`;
+}
+
+$("#list").addEventListener("click", async (ev) => {
+  const b = ev.target.closest("button[data-do]");
+  if (!b) return;
+  const el = b.closest(".card"), id = el.id.slice(2);
+  el.querySelectorAll("button").forEach((x) => (x.disabled = true));
+  const body = { status: b.dataset.do, a: el.querySelector("[data-a]").value,
+                 alt: el.querySelector("[data-alt]").value.split("/").map((s) => s.trim()).filter(Boolean) };
+  const r = await fetch(`/api/entries/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { el.querySelector("[data-saved]").textContent = "没保存上,请再试一次"; el.querySelectorAll("button").forEach((x) => (x.disabled = false)); return; }
+  const updated = await r.json();
+  const i = data.entries.findIndex((x) => x.id === id);
+  const before = data.entries[i].status;
+  data.entries[i] = updated;
+  if (updated.batch === 1) { data.counts[before]--; data.counts[updated.status]++; }
+  data.total[before]--; data.total[updated.status]++;
+  stats();
+  el.outerHTML = card(updated);
+  const now = document.getElementById(`c-${id}`);
+  now.querySelector("[data-saved]").textContent = "已保存";
+});
+
+$("#view").addEventListener("change", render);
+$("#lang").addEventListener("change", render);
+load();
+</script>
+</body>
+</html>

@@ -16,7 +16,8 @@ from curiosity_pet.wiki import WikiResult
 
 TIMEOUT_S = 4.0
 LABELS = {"wikipedia": {"zh": "维基百科", "en": "Wikipedia"}, "brave": {"zh": "Brave 搜索", "en": "Brave Search"},
-          "google": {"zh": "Google 搜索", "en": "Google Search"}, "library": {"zh": "小图书馆", "en": "my library"}}
+          "google": {"zh": "Google 搜索", "en": "Google Search"}, "library": {"zh": "小图书馆", "en": "my library"},
+          "online-ai": {"zh": "网上的另一个 AI", "en": "another AI online"}}
 
 
 def _snippets(items, host_key, title_key, text_key, url_key) -> list[WikiResult]:
@@ -114,7 +115,7 @@ class GoogleProvider:
         return _snippets(items, "displayLink", "title", "snippet", "link")
 
 
-def from_settings(settings: dict | None = None, contact: str | None = None, library_path=None):
+def from_settings(settings: dict | None = None, contact: str | None = None, library_path=None, store=None):
     """Providers in the order to try: the local library (if built), the configured web search (if any), Wikipedia."""
     from curiosity_pet.library import DB_PATH, Library
 
@@ -131,12 +132,17 @@ def from_settings(settings: dict | None = None, contact: str | None = None, libr
     elif name == "google" and cfg.get("api_key") and cfg.get("cx"):
         providers.append(GoogleProvider(cfg["api_key"], cfg["cx"]))
     providers.append(WikipediaProvider(contact))
+    from curiosity_pet import online
+
+    online_cfg = online.settings_of(settings)
+    if online.enabled(online_cfg):  # experimental, off by default: only when nothing above answered
+        providers.append(online.OnlineAIProvider(online_cfg, store=store))
     return providers
 
 
 def label(host: str, lang: str) -> str:
-    if host == "library":
-        return LABELS["library"][lang]
+    if host in ("library", "online-ai"):
+        return LABELS[host][lang]
     if host.endswith("wikipedia.org"):
         return LABELS["wikipedia"][lang]
     return host.removeprefix("www.")

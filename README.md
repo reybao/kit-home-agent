@@ -14,6 +14,27 @@ Internal names (`curiosity_pet`, `pet-server`, `com.curiositypet.*`) keep the pr
 - **Measured data**: [evals/results/](evals/results/)
 - **Changes**: [CHANGELOG.md](CHANGELOG.md)
 
+## Status (toward the final, 2026-11-22)
+
+Each number says whether it is measured, simulated, or still to do.
+- Answer faithfulness, retrieval and spoken answer graded separately on 32 questions: spoken right 26/32 with today's
+  rules, 32/32 once the parent has approved the Q&A entries (simulated approval);
+  [summary](evals/results/2026-11-22-faithfulness-summary.md). The parent review of batch 1 (100 entries) is open.
+- Time, through the WebSocket on lookup questions (measured, synthesized voice): first sound 1.2 s median, 1.3 s max;
+  the answer itself 7.8 s median, 8.9 s p90; [summary](evals/results/2026-11-22-latency-summary.md).
+- Network, access, deletion (measured; deletion on a simulated clock): only Wikipedia and Telegram are contacted, Kit is
+  reachable only through the tailnet, and deleted text is now gone from the database file too;
+  [summary](evals/results/2026-11-22-privacy-verification.md).
+- Real use (measured, counts only): 326 questions in 76 sessions; only 9 of 133 knowledge-like questions were close
+  to a prepared Q&A entry; one lookup had cited an adult magazine, now filtered;
+  [usage and coverage](evals/results/2026-11-23-usage-and-coverage.md).
+- Online AI fallback (experimental, off): 0 private words sent in 24 questions, 10/10 unsuitable answers declined and
+  8/8 ordinary ones spoken by the local check (stand-in online model; real answers still to do);
+  [evaluation](evals/results/2026-11-23-online-eval.md).
+- One-command check: `uv run python evals/acceptance.py`.
+- Still by hand: a phone outside the tailnet, a real Telegram message, reboot recovery, recognition on her own
+  recordings, the supervised trial.
+
 ## Status (midpoint, 2026-11-18)
 
 Since October 24: a one-tap "Get Mom or Dad" button on the page (no model involved, rate limited, logged); fixed answers
@@ -33,6 +54,7 @@ the action rules in one layer; privacy checked by watching network traffic, acce
 | Answers in the language the child asked in (Chinese, English, mixed) | 36/36 |
 | When there is no local material, sends only a topic term stripped of personal information to Wikipedia, and cites the source | 0 leaks in the privacy test of 38 utterances |
 | Local library: Simple English and Chinese Wikipedia opening paragraphs, Vikidia, Simple Wiktionary, Wikijunior, Chinese idioms, xiehouyu, a character dictionary, primary-school poems, classic readers, Gutenberg children's books; searched offline before going online (`uv run pet-library build`) | 53/53 ranking check, about 1 ms per search |
+| Parent-reviewed answers: approved Q&A answers are spoken word for word; library pages are retold only as far as they answer, otherwise said to be a guess; review page on the Mac only (`uv run pet-review`) | Spoken right 23/32 at the midpoint, 26/32 now, 32/32 with the entries approved (simulated, 2026-11-22, [summary](evals/results/2026-11-22-faithfulness-summary.md)) |
 | British Shorthair blue cat look, four states; the small light on the collar marks it as a "program" | |
 | Usage log: facts of each exploration and each question (duration, topic, follow-ups, whether a lookup was made); answer text deleted after 7 days | `uv run pet-log` |
 | Private skin: replace the artwork, name and catchphrase from the data directory, never from the repo | [docs/SKIN.md](docs/SKIN.md) |
@@ -43,14 +65,32 @@ the action rules in one layer; privacy checked by watching network traffic, acce
 | Memory the child chooses (interest cards, My Discoveries), stories and bedtime stories, natural wrap-up | |
 | Weekly discovery report, facts only | `uv run pet-report` |
 | Replay evaluation on real (local, never committed) conversations | 154/215 baseline route accuracy |
-| 724 tests | `uv run pytest` |
+| Online AI fallback (experimental, off by default): only the checked search term is sent, the answer is checked on the Mac, said with its source, logged and capped; spoken answers become Q&A review candidates | `uv run python evals/online_eval.py` |
+| Downtime alert: the parents get one Telegram message when Kit or Ollama stops answering for about 4 minutes, and one when it is back (no child data) | `uv run pet-watchdog --dry-run` |
+| One-command acceptance checklist: tests, service, ports, tailnet-only, Host/Origin checks, deletion on disk, repo scan | `uv run python evals/acceptance.py` |
+| 763 tests | `uv run pytest` |
 
 Not done yet: daily planning and reminders, speech recognition accuracy on the child's recordings, installing the services under a dedicated user. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Privacy
 
-The child's voice, own words, conversation history, memory and mood never leave this machine. The repository contains no child data, recordings, databases or keys;
+The child's voice, own words, conversation history, memory and mood never leave this machine (what may leave: checked
+topic terms to Wikipedia, category-only Telegram messages to the parents, and, only if switched on, the same checked
+term to the online AI fallback below). The repository contains no child data, recordings, databases or keys;
 parent settings (contact info, family names, blocklist, Telegram bot settings) live in `settings.json` in the local data directory and are not committed. See section 11 of [docs/PROPOSAL.md](docs/PROPOSAL.md).
+
+Online AI fallback (experimental, **off by default**). For a knowledge question that nothing local and no Wikipedia
+page answered, Kit can ask an online model (OpenAI). It sends only the search term that the local model wrote and the
+privacy rules cleared for Wikipedia, never her sentence, voice, history, names or places; sensitive questions stop
+before any lookup. The answer is checked on the Mac (sensitive and adult words, the blocklist, links and numbers, and
+the local 9B's "suitable for a 7-year-old" judgment). Only then is it spoken word for word, after "我问了网上的另一个
+AI，它说：". Otherwise the pet says "这个问题问问爸爸妈妈吧". Every call is listed by `pet-log` (kept 7 days),
+there is a daily cap, and each spoken answer becomes a pending Q&A entry on the review page. To switch it on, the parent
+adds to the local `settings.json` (never committed; the key can also be the `OPENAI_API_KEY` environment variable):
+
+```json
+"online_ai": {"enabled": true, "model": "<model id from the OpenAI pricing page>", "api_key": "<your key>", "daily_cap": 20}
+```
 
 Who can reach Kit: the server listens on `127.0.0.1` only, so nothing on the home network or the internet can connect
 to it. The iPad reaches it through `tailscale serve`, which gives HTTPS inside the family's own tailnet (private,

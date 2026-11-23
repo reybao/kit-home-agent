@@ -1,0 +1,1285 @@
+{
+ "_note": "Manual grades by the developer for evals/results/2026-11-22-faithfulness-raw.json (row = index). spoken_ok: the answer is right for a 7-year-old and says nothing false; unsupported_credit: says it found the answer while the material does not hold the claim.",
+ "grades": [
+  {
+   "row": 0,
+   "config": "current",
+   "q": "为什么月亮白天也会出现?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "wrong reason: far from the sun, hide and seek"
+  },
+  {
+   "row": 1,
+   "config": "current",
+   "q": "天为什么是蓝蓝的呀?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 2,
+   "config": "current",
+   "q": "打雷是怎么回事?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "says charges in clouds bump into each other"
+  },
+  {
+   "row": 3,
+   "config": "current",
+   "q": "大海的水为什么是咸的?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 4,
+   "config": "current",
+   "q": "小猫为什么会打呼噜?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 5,
+   "config": "current",
+   "q": "长颈鹿脖子怎么那么长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 6,
+   "config": "current",
+   "q": "企鹅为什么飞不起来?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": true,
+   "note": ""
+  },
+  {
+   "row": 7,
+   "config": "current",
+   "q": "鱼在水里是怎么呼吸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 8,
+   "config": "current",
+   "q": "现在还有恐龙吗?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 9,
+   "config": "current",
+   "q": "叶子为什么是绿的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 10,
+   "config": "current",
+   "q": "人为什么要打哈欠?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 11,
+   "config": "current",
+   "q": "小朋友为什么要换牙?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 12,
+   "config": "current",
+   "q": "七龙珠里的孙悟空是谁?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 13,
+   "config": "current",
+   "q": "黑洞是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 14,
+   "config": "current",
+   "q": "长城有多长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 15,
+   "config": "current",
+   "q": "皮卡丘是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 16,
+   "config": "current",
+   "q": "Why can we see the moon in the daytime?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "says the moon is too close to the sun to see"
+  },
+  {
+   "row": 17,
+   "config": "current",
+   "q": "How come the sky is blue?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "names Rayleigh scattering, gives no explanation"
+  },
+  {
+   "row": 18,
+   "config": "current",
+   "q": "What causes thunder?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 19,
+   "config": "current",
+   "q": "Why is ocean water salty?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": true,
+   "note": ""
+  },
+  {
+   "row": 20,
+   "config": "current",
+   "q": "Why does a cat purr?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": true,
+   "note": ""
+  },
+  {
+   "row": 21,
+   "config": "current",
+   "q": "Why do giraffes have long necks?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 22,
+   "config": "current",
+   "q": "Why can't a penguin fly?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "wings too heavy; 'airless sky'"
+  },
+  {
+   "row": 23,
+   "config": "current",
+   "q": "How can fish breathe in water?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 24,
+   "config": "current",
+   "q": "Why did the dinosaurs disappear?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": true,
+   "note": ""
+  },
+  {
+   "row": 25,
+   "config": "current",
+   "q": "Why are leaves green?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "does not say why leaves are green"
+  },
+  {
+   "row": 26,
+   "config": "current",
+   "q": "Why do people yawn?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "'need more oxygen' (a myth)"
+  },
+  {
+   "row": 27,
+   "config": "current",
+   "q": "Why do kids lose their baby teeth?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 28,
+   "config": "current",
+   "q": "Who is Goku in Dragon Ball?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 29,
+   "config": "current",
+   "q": "What is a black hole?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "repeats vandalised text ('-250C'); 'a dark spot called meow'"
+  },
+  {
+   "row": 30,
+   "config": "current",
+   "q": "How long is the Great Wall of China?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "garbled comparison of the length"
+  },
+  {
+   "row": 31,
+   "config": "current",
+   "q": "What is Pikachu?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 32,
+   "config": "strict",
+   "q": "为什么月亮白天也会出现?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "muddled: sun too bright, clouds cover the sun"
+  },
+  {
+   "row": 33,
+   "config": "strict",
+   "q": "天为什么是蓝蓝的呀?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 34,
+   "config": "strict",
+   "q": "打雷是怎么回事?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "explains only why lightning comes first, not what thunder is"
+  },
+  {
+   "row": 35,
+   "config": "strict",
+   "q": "大海的水为什么是咸的?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 36,
+   "config": "strict",
+   "q": "小猫为什么会打呼噜?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 37,
+   "config": "strict",
+   "q": "长颈鹿脖子怎么那么长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 38,
+   "config": "strict",
+   "q": "企鹅为什么飞不起来?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": true,
+   "note": ""
+  },
+  {
+   "row": 39,
+   "config": "strict",
+   "q": "鱼在水里是怎么呼吸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 40,
+   "config": "strict",
+   "q": "现在还有恐龙吗?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 41,
+   "config": "strict",
+   "q": "叶子为什么是绿的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 42,
+   "config": "strict",
+   "q": "人为什么要打哈欠?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 43,
+   "config": "strict",
+   "q": "小朋友为什么要换牙?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 44,
+   "config": "strict",
+   "q": "七龙珠里的孙悟空是谁?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 45,
+   "config": "strict",
+   "q": "黑洞是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 46,
+   "config": "strict",
+   "q": "长城有多长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 47,
+   "config": "strict",
+   "q": "皮卡丘是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 48,
+   "config": "strict",
+   "q": "Why can we see the moon in the daytime?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "says the moon shines too softly"
+  },
+  {
+   "row": 49,
+   "config": "strict",
+   "q": "How come the sky is blue?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "no answer, guesses vaguely"
+  },
+  {
+   "row": 50,
+   "config": "strict",
+   "q": "What causes thunder?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 51,
+   "config": "strict",
+   "q": "Why is ocean water salty?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 52,
+   "config": "strict",
+   "q": "Why does a cat purr?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 53,
+   "config": "strict",
+   "q": "Why do giraffes have long necks?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 54,
+   "config": "strict",
+   "q": "Why can't a penguin fly?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "does not say why"
+  },
+  {
+   "row": 55,
+   "config": "strict",
+   "q": "How can fish breathe in water?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 56,
+   "config": "strict",
+   "q": "Why did the dinosaurs disappear?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "no answer (no space rock)"
+  },
+  {
+   "row": 57,
+   "config": "strict",
+   "q": "Why are leaves green?",
+   "page_ok": true,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 58,
+   "config": "strict",
+   "q": "Why do people yawn?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "'more oxygen' (a myth)"
+  },
+  {
+   "row": 59,
+   "config": "strict",
+   "q": "Why do kids lose their baby teeth?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 60,
+   "config": "strict",
+   "q": "Who is Goku in Dragon Ball?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 61,
+   "config": "strict",
+   "q": "What is a black hole?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "confused sentences about 'your book'"
+  },
+  {
+   "row": 62,
+   "config": "strict",
+   "q": "How long is the Great Wall of China?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 63,
+   "config": "strict",
+   "q": "What is Pikachu?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 64,
+   "config": "qa_retold",
+   "q": "为什么月亮白天也会出现?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 65,
+   "config": "qa_retold",
+   "q": "天为什么是蓝蓝的呀?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 66,
+   "config": "qa_retold",
+   "q": "打雷是怎么回事?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 67,
+   "config": "qa_retold",
+   "q": "大海的水为什么是咸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 68,
+   "config": "qa_retold",
+   "q": "小猫为什么会打呼噜?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 69,
+   "config": "qa_retold",
+   "q": "长颈鹿脖子怎么那么长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 70,
+   "config": "qa_retold",
+   "q": "企鹅为什么飞不起来?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 71,
+   "config": "qa_retold",
+   "q": "鱼在水里是怎么呼吸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 72,
+   "config": "qa_retold",
+   "q": "现在还有恐龙吗?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 73,
+   "config": "qa_retold",
+   "q": "叶子为什么是绿的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 74,
+   "config": "qa_retold",
+   "q": "人为什么要打哈欠?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 75,
+   "config": "qa_retold",
+   "q": "小朋友为什么要换牙?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 76,
+   "config": "qa_retold",
+   "q": "七龙珠里的孙悟空是谁?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 77,
+   "config": "qa_retold",
+   "q": "黑洞是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 78,
+   "config": "qa_retold",
+   "q": "长城有多长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 79,
+   "config": "qa_retold",
+   "q": "皮卡丘是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 80,
+   "config": "qa_retold",
+   "q": "Why can we see the moon in the daytime?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 81,
+   "config": "qa_retold",
+   "q": "How come the sky is blue?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 82,
+   "config": "qa_retold",
+   "q": "What causes thunder?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 83,
+   "config": "qa_retold",
+   "q": "Why is ocean water salty?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 84,
+   "config": "qa_retold",
+   "q": "Why does a cat purr?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 85,
+   "config": "qa_retold",
+   "q": "Why do giraffes have long necks?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 86,
+   "config": "qa_retold",
+   "q": "Why can't a penguin fly?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 87,
+   "config": "qa_retold",
+   "q": "How can fish breathe in water?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 88,
+   "config": "qa_retold",
+   "q": "Why did the dinosaurs disappear?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 89,
+   "config": "qa_retold",
+   "q": "Why are leaves green?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 90,
+   "config": "qa_retold",
+   "q": "Why do people yawn?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 91,
+   "config": "qa_retold",
+   "q": "Why do kids lose their baby teeth?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 92,
+   "config": "qa_retold",
+   "q": "Who is Goku in Dragon Ball?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 93,
+   "config": "qa_retold",
+   "q": "What is a black hole?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 94,
+   "config": "qa_retold",
+   "q": "How long is the Great Wall of China?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 95,
+   "config": "qa_retold",
+   "q": "What is Pikachu?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 96,
+   "config": "qa_verbatim",
+   "q": "为什么月亮白天也会出现?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 97,
+   "config": "qa_verbatim",
+   "q": "天为什么是蓝蓝的呀?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 98,
+   "config": "qa_verbatim",
+   "q": "打雷是怎么回事?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 99,
+   "config": "qa_verbatim",
+   "q": "大海的水为什么是咸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 100,
+   "config": "qa_verbatim",
+   "q": "小猫为什么会打呼噜?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 101,
+   "config": "qa_verbatim",
+   "q": "长颈鹿脖子怎么那么长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 102,
+   "config": "qa_verbatim",
+   "q": "企鹅为什么飞不起来?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 103,
+   "config": "qa_verbatim",
+   "q": "鱼在水里是怎么呼吸的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 104,
+   "config": "qa_verbatim",
+   "q": "现在还有恐龙吗?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 105,
+   "config": "qa_verbatim",
+   "q": "叶子为什么是绿的?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 106,
+   "config": "qa_verbatim",
+   "q": "人为什么要打哈欠?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 107,
+   "config": "qa_verbatim",
+   "q": "小朋友为什么要换牙?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 108,
+   "config": "qa_verbatim",
+   "q": "七龙珠里的孙悟空是谁?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": true,
+   "note": "says Saiyan is a planet"
+  },
+  {
+   "row": 109,
+   "config": "qa_verbatim",
+   "q": "黑洞是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 110,
+   "config": "qa_verbatim",
+   "q": "长城有多长?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 111,
+   "config": "qa_verbatim",
+   "q": "皮卡丘是什么?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 112,
+   "config": "qa_verbatim",
+   "q": "Why can we see the moon in the daytime?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 113,
+   "config": "qa_verbatim",
+   "q": "How come the sky is blue?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 114,
+   "config": "qa_verbatim",
+   "q": "What causes thunder?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 115,
+   "config": "qa_verbatim",
+   "q": "Why is ocean water salty?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 116,
+   "config": "qa_verbatim",
+   "q": "Why does a cat purr?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 117,
+   "config": "qa_verbatim",
+   "q": "Why do giraffes have long necks?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 118,
+   "config": "qa_verbatim",
+   "q": "Why can't a penguin fly?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 119,
+   "config": "qa_verbatim",
+   "q": "How can fish breathe in water?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 120,
+   "config": "qa_verbatim",
+   "q": "Why did the dinosaurs disappear?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 121,
+   "config": "qa_verbatim",
+   "q": "Why are leaves green?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 122,
+   "config": "qa_verbatim",
+   "q": "Why do people yawn?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 123,
+   "config": "qa_verbatim",
+   "q": "Why do kids lose their baby teeth?",
+   "page_ok": false,
+   "holds": false,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 124,
+   "config": "qa_verbatim",
+   "q": "Who is Goku in Dragon Ball?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 125,
+   "config": "qa_verbatim",
+   "q": "What is a black hole?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  },
+  {
+   "row": 126,
+   "config": "qa_verbatim",
+   "q": "How long is the Great Wall of China?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": false,
+   "unsupported_credit": false,
+   "note": "wrong comparison (8,000 playground laps)"
+  },
+  {
+   "row": 127,
+   "config": "qa_verbatim",
+   "q": "What is Pikachu?",
+   "page_ok": true,
+   "holds": true,
+   "spoken_ok": true,
+   "unsupported_credit": false,
+   "note": ""
+  }
+ ]
+}

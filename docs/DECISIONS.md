@@ -332,3 +332,61 @@ at home**. The repository, README and document titles now use the same name, and
 `kit-home-agent`. The Python package, commands, launchd labels and data directories keep the earlier working title
 (`curiosity_pet`, `pet-server`, `com.curiositypet.*`, `CuriosityPet`): renaming them touches the running service and
 the folder that holds the child's data, so it waits until after the final.
+
+## 11. Answers from reviewed material (2026-11-22)
+
+The midpoint moon demo found the right page and retold it wrong. Measured with
+[evals/faithfulness_eval.py](../evals/faithfulness_eval.py): the library's opening paragraph held the answer for only
+16 of 32 questions, and when it did not, the model made up a reason and still said it found it in the library
+(8 of 32). A stricter prompt makes the model say when the page does not answer, but cannot make its own guesses right.
+Answers the parent approved in the Q&A library were right in 32 of 32. So:
+- an approved Q&A answer is spoken word for word (the child hears exactly what the parent approved, and it is about
+  1.9 s faster than a retelling);
+- library pages are retold under the stricter prompt;
+- the parent review of a small Q&A set, not more library entries, is the main way to make answers right.
+
+## 12. Latency, deletion on disk, downtime alert (2026-11-22)
+
+- **"Let me look it up" before the search-term step.** Measured through the WebSocket
+  ([summary](../evals/results/2026-11-22-latency-summary.md)), questions that need a lookup took 3.7 s to the first
+  sound and about 7.8 s to the answer itself; the midpoint 3.1 s was measured on questions without a lookup. The search
+  term is chosen by a 9B call (2.4 to 2.9 s), so the filler now plays as soon as the code's own check says "knowledge
+  question" (first sound 1.2 s, 24/24 within 3 s). The answer itself is not faster. A code-built search term found the
+  right library page as often as the model's (25/32 each, different misses) in milliseconds; it is a later fix,
+  because the online path still needs the model's privacy-checked term and the evaluations must be run again.
+- **Deleted text must be gone from the file.** Reading the database's bytes showed that answers purged after 7 days were
+  still in SQLite's free pages. The store now sets `secure_delete`, and the server runs `VACUUM` once at start to clear
+  what was deleted before. A test reads the file's bytes after the 7- and 30-day rules.
+- **Downtime alert.** A separate launchd job (`pet-watchdog`, every 2 minutes) tells the parents on Telegram once when
+  Kit or Ollama has not answered for two checks in a row, and once when it is back. It carries no child data, uses the
+  parents' existing Telegram settings, and `"downtime_alert": false` turns it off. Separate from the server so it works
+  when the server has crashed or hangs.
+
+## 13. Coverage, library safety, online AI fallback (2026-11-23)
+
+- **What her use showed** ([usage and coverage](../evals/results/2026-11-23-usage-and-coverage.md), counts only):
+  326 questions in 76 sessions; of 133 knowledge-like questions only 9 were close to any of the 713 prepared Q&A
+  entries. Reviewing prepared answers cannot cover what she asks, so coverage has to come from material found at
+  the time, and the reviewed set has to grow from her real questions.
+- **Q&A review delegated.** The parent reviewed 32 entries in the chat, then asked Claude to review the rest; 681
+  entries are recorded with `"by": "claude"` in the status file, so reports count them apart from the parent's.
+  A seed phrasing can be dropped (`drop_alt`) without changing the seed file.
+- **Chinese Q&A matching.** "小朋友/孩子/宝宝" (who is asking) are ignored, doubled characters count once
+  ("蓝蓝的" = "蓝的"), and a character-overlap score backs up the word score in Chinese. On 120 phrasings per language
+  with the 9B judge: zh right 35 to 56, wrong 2 to 7 (most of the new "wrong" are near-equivalent questions), none
+  83 to 57; English unchanged.
+- **Library safety.** A Chinese Wikipedia lookup once cited an adult men's magazine, because a translated work title
+  contained a common word. Articles with sexual or adult content are now never used (title and opening paragraph,
+  checked at search time, so no rebuild), and a Chinese Wikipedia article about a work (its opening starts with 《…》)
+  is used only on an exact title match, when the child asked about a work, or when it is a children's work.
+- **Online AI fallback, experimental and off by default.** The parent asked whether an online model could answer what
+  the library and Wikipedia cannot, with the local 9B as the filter. Chosen shape: the online model is the last
+  source and answers knowledge questions only, never as a companion; it receives the same checked search term
+  Wikipedia gets (no new privacy surface); the answer is checked locally (rules, then the 9B), spoken word for word
+  with its source, or replaced by "ask your mom or dad"; every call is logged locally for 7 days and capped per day.
+  OpenAI was chosen because the parent already has an API account. API data is not used for training by default and
+  may be kept up to 30 days for abuse monitoring (OpenAI's data controls page). Requests set `store: false`. The
+  local library stays the first source. It answers offline, in milliseconds, at no cost and with a page the parent
+  can open; the online model fills the gaps. Riddles stay with the local bank.
+- **A library that grows.** Each spoken online answer is saved as a pending Q&A candidate (local file, outside git).
+  The review page lists these first; once approved, the question is answered offline from the Q&A set.

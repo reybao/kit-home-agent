@@ -207,7 +207,7 @@ def test_review_cli(world, capsys, monkeypatch):
     r, store, lib = world
     monkeypatch.setattr(qa_mod, "SEED_DIR", store.seed_dir)
     monkeypatch.setattr(qa_mod, "STATUS_PATH", store.status_path)
-    monkeypatch.setattr(qa_mod.QAStore.__init__, "__defaults__", (store.seed_dir, store.status_path))
+    monkeypatch.setattr(qa_mod.QAStore.__init__, "__defaults__", (store.seed_dir, store.status_path, None))
     qa_mod.cli(["approve", "zh-qa-001", "nope"])
     assert "1 marked approved; not found: nope" in capsys.readouterr().out
     qa_mod.cli(["list", "--status", "approved"])
@@ -219,3 +219,57 @@ def test_review_cli(world, capsys, monkeypatch):
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
     qa_mod.cli(["review", "--lang", "zh"])
     assert QAStore(store.seed_dir, store.status_path).status("zh-qa-002") == "approved"
+
+
+def test_close_approved_answer_is_used_even_when_no_search_term_can_be_made(world):
+    r, store, lib = world
+    store.set_status(["zh-qa-001"], "approved")
+    r.qa_judge = lambda q, cands, lang: 1
+    r.rewrite = lambda q, lang: {"kind": "knowledge", "topic": "nature", "query": ""}  # measured: an empty term
+    d = r.decide("天空怎么是蓝色的,不是红色的?", "zh")
+    assert d.go and not d.online and d.query == "" and d.qa_question
+    assert r.fetch(d, "zh").url == "qa:zh-qa-001"
+
+
+def test_no_approved_candidate_and_no_search_term_means_no_lookup(world):
+    r, store, lib = world
+    r.rewrite = lambda q, lang: {"kind": "knowledge", "topic": "nature", "query": ""}
+    assert not r.decide("鱼为什么会游泳?", "zh").go
+
+
+def test_reviewer_is_recorded_and_old_decisions_count_as_the_parents(world):
+    _, store, _ = world
+    ids = [e.id for e in store.entries().values() if e.kind == "qa"][:3]
+    store.set_status([ids[0]], "approved")
+    store.set_status([ids[1]], "rejected", by="claude")
+    assert store.reviewer(ids[0]) == "parent"
+    assert store.reviewer(ids[1]) == "claude"
+    assert store.reviewer(ids[2]) is None  # pending
+    data = json.loads(store.status_path.read_text(encoding="utf-8"))
+    data[ids[0]].pop("by")  # written before the field existed
+    store._write(data)
+    assert store.reviewer(ids[0]) == "parent"
+    store.edit(ids[1], a="新的答案。")
+    assert store.reviewer(ids[1]) == "claude"  # an edit keeps who decided
+
+
+def test_a_seed_phrasing_can_be_dropped(world):
+    _, store, _ = world
+    e = next(e for e in store.entries().values() if e.kind == "qa" and e.alt)
+    store.edit(e.id, drop_alt=[e.alt[0], "not a phrasing of this entry"])
+    store.set_status([e.id], "approved", by="claude")
+    now = store.effective(e.id)
+    assert e.alt[0] not in now.alt and now.alt == e.alt[1:]
+    assert store.reviewer(e.id) == "claude"
+    store.edit(e.id, drop_alt=[])
+    assert store.effective(e.id).alt == e.alt
+
+
+def test_child_phrasings_still_reach_the_entry():
+    """Measured 2026-11-22: "小朋友" and doubled words kept the approved entry from being proposed."""
+    from curiosity_pet.qa import char_similarity
+
+    assert similarity("小朋友为什么要换牙?", "为什么会换牙?", "zh") == 1.0
+    assert similarity("天为什么是蓝蓝的呀?", "为什么天空是蓝色的?", "zh") == 0.0  # no shared word
+    assert char_similarity("天为什么是蓝蓝的呀?", "为什么天空是蓝色的?") > char_similarity("天为什么是蓝蓝的呀?", "大海为什么是蓝色的?")
+    assert qa_mod.CHAR_WEIGHT < 0.999  # a character match is never "exact": the judge decides

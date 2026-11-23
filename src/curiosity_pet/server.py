@@ -87,6 +87,8 @@ def load_engine() -> Engine:
 
     store = Store()
     store.close_stale_sessions()  # a session left open by a client that went away (the watch) is over
+    store.purge()
+    store.compact()  # deleted text must not stay readable in the file
     researcher = Researcher(store=store)
     if researcher.enabled and not researcher.contact:
         log.warning("Web lookup is enabled but PET_WIKI_CONTACT (the contact info Wikipedia requires) is not set; staying offline")

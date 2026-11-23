@@ -368,11 +368,23 @@ class Researcher:
             if any(p.search(target[1], lang, intent=target[0]) for p in local if getattr(p, "accepts_intent", False)):
                 return Decision(True, "", query=target[1], topic="other", kind="knowledge", online=False, intent=target[0])
         if not assume_knowledge and not privacy.looks_like_knowledge_question(question, self.family_terms):
-            return Decision(False, "不像知识提问")
+            # "Why can we see the moon in the daytime?": a general question in the first person may still use the
+            # local library, which sends nothing anywhere; it is never searched online
+            if not (self._has_local() and privacy.looks_like_knowledge_question(question, self.family_terms, allow_first_person=True)):
+                return Decision(False, "不像知识提问")
+            online = False
+
+        def approved_only(reason: str) -> Decision:
+            # Close approved Q&A entries are still worth the model's pick when no search term can be made (measured:
+            # "天为什么是蓝蓝的呀?" got an empty term and never reached the approved answer). Nothing is searched.
+            if qa_question:
+                return Decision(True, "", query="", topic="other", kind="knowledge", online=False, qa_question=qa_question)
+            return Decision(False, reason)
+
         try:
             r = self.rewrite(question, lang)
         except PetUnavailable:
-            return Decision(False, "改写失败")
+            return approved_only("改写失败")
         topic = r.get("topic") if r.get("topic") in TOPICS else "other"
         kind = r.get("kind")
         if assume_knowledge and kind in ("chat", None):
@@ -382,7 +394,9 @@ class Researcher:
         query = privacy.ground_and_scrub(str(r.get("query", "")), question)
         ok, reason = privacy.check_query(query, self.family_terms, self.blacklist)
         if not ok:
-            return Decision(False, f"搜索词未通过检查:{reason}", topic=topic, kind=kind)
+            d = approved_only(f"搜索词未通过检查:{reason}")
+            d.topic = topic
+            return d
         from curiosity_pet.library import definition_intent
 
         wants_name = bool(self.guess and ANSWER_ASK.search(question) and any(hasattr(p, "search_answer") for p in self._providers()))
@@ -413,7 +427,7 @@ class Researcher:
             return [Legacy()]
         from curiosity_pet.search import from_settings
 
-        self.providers = from_settings(contact=self.contact)
+        self.providers = from_settings(contact=self.contact, store=self.store)
         return self.providers
 
     def fetch(self, decision: Decision, lang: str):
@@ -440,7 +454,7 @@ class Researcher:
                     result = provider.search_answer(decision.answer, decision.query, lang)
                     if result:
                         break
-        for provider in [] if result else self._providers():
+        for provider in [] if result or not decision.query else self._providers():
             if not decision.online and not getattr(provider, "local", False):
                 continue
             if getattr(provider, "accepts_intent", False):
@@ -453,11 +467,11 @@ class Researcher:
                 result = pick_best(decision.query, results)
             if result:
                 break
-        if self.store:
+        if self.store and decision.query:
             self.store.record_lookup(
                 lang, decision.query, decision.topic, result.title if result else None, found=bool(result)
             )
-            if result:
+            if result and result.url != "online:declined":
                 self.store.save_pending(lang, result.title, result.url, result.text)
         self._remember(result)
         return result

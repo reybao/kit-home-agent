@@ -57,19 +57,28 @@ HISTORY_ANSWER_CHARS = 120
 
 # Only the opening paragraph of looked-up material goes into the prompt: it is prefilled from scratch each turn, so longer material slows the first sentence (about 370 tokens/s)
 REFERENCE_CHARS = 450
+# Measured (evals/faithfulness_eval.py, 2026-11-22): with "if the material answers, follow it" the model said "我在小图书馆里查到"
+# and then made up the reason in 8 of 32 answers (the moon demo: "it is far from the sun"); the material held the answer
+# for only half of the questions. This wording, which first asks whether the material answers and says so when it
+# does not, brought that to 2 of 32 with the same material.
 REFERENCE_NOTE = {
     "zh": (
         "参考资料(来自{source}《{title}》):\n{text}\n"
-        "如果资料回答了问题,就照资料讲,开头说\"我在{source}里查到\";如果资料和问题无关,就用你自己知道的回答,"
-        "不要提资料。只讲适合 7 岁孩子的部分,不确定的细节说不知道。"
+        "先看资料里有没有直接回答这个问题。有,就只讲资料里说的,开头说\"我在{source}里查到\",不要加资料里没有的原因、"
+        "名字或数字。没有,就开头说\"{source}里没写这个\",再用一两句说你有把握的,并说\"这是我的猜想\"。"
+        "只讲适合 7 岁孩子的部分。"
     ),
     "en": (
         "Reference (from {source}, \"{title}\"):\n{text}\n"
-        "If the reference answers the question, use it and start with \"I found it in {source}\"; if it is not about "
-        "the question, answer from what you know and do not mention the reference. Only share parts suitable for a "
-        "7-year-old; for uncertain details say you don't know."
+        "First check whether the reference directly answers the question. If it does, say only what it says, start "
+        "with \"I found it in {source}\", and add no reasons, names or numbers that are not in it. If it does not, start "
+        "with \"I couldn't find that in {source}\", then say in one or two sentences what you are sure of and that it is "
+        "your guess. Only share parts suitable for a 7-year-old."
     ),
 }
+# A parent-approved Q&A answer is spoken word for word, after this lead-in (pipeline.py): the child hears exactly what
+# the parent approved, and no model call is needed
+QA_LEAD = {"zh": "我在{source}里查到:", "en": "I found it in {source}:"}
 
 # Per-turn instructions appended to the child's message. Whether a follow-up question is allowed is
 # decided by followup.FollowUpPolicy; the "talk to a parent" line appears only when the program detects distress.

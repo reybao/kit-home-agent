@@ -160,3 +160,11 @@ def test_context_words_inside_joined_tokens_are_cut():
     # Measured with the 4B in JSON mode: "昨天在公园看到的蘑菇能吃吗" -> "公园蘑菇 能吃吗"
     assert ground_and_scrub("公园蘑菇 能吃吗", "昨天在公园看到的蘑菇能吃吗?") == "蘑菇 能吃吗"
     assert ground_and_scrub("昨天公园", "昨天在公园看到的蘑菇能吃吗?") == ""
+
+
+def test_general_words_that_contain_family_words_pass():
+    # "小朋友" (kids) and "baby teeth" are about children in general, not someone in the family
+    assert looks_like_knowledge_question("小朋友为什么要换牙?")
+    assert looks_like_knowledge_question("Why do kids lose their baby teeth?")
+    assert not looks_like_knowledge_question("我朋友为什么不理我?")
+    assert not looks_like_knowledge_question("Why does the baby cry?")
