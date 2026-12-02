@@ -57,7 +57,7 @@ def test_round_robin_over_topics():
 def test_the_ipad_address_cannot_open_the_page(world):
     store, _ = world
     ipad = TestClient(create_app(store, store.status_path.parent / "none.db", evaluated=[]),
-                      base_url="https://ryomas-mac-mini.tail7d1f11.ts.net")
+                      base_url="https://pet-mini.tail1234.ts.net")
     assert ipad.get("/").status_code == 400
     assert ipad.get("/api/entries").status_code == 400
 

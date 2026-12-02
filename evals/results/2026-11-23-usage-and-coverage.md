@@ -1,7 +1,7 @@
 # Real use and coverage, 2026-11-23
 
 Counts only, read on the Mac from the local database (no question text was read for this summary, and none is in
-the repository). Label: **measured**, real use by the child, 2026-10-24 to 2026-11-18 (4 days of use).
+the repository). Label: **measured**, real use at home by the child and the parent together; the log does not record who asked each question (corrected 2026-11-30), 2026-10-24 to 2026-11-18 (4 days of use).
 
 ## What she used Kit for
 
@@ -30,7 +30,7 @@ Topics as tagged by the local model (one tag per turn):
 - Of these, close to any of the 713 Q&A entries (the review page's local similarity, floor 0.6): **9**.
 - The Q&A set was written before she used Kit, from what children of her age typically ask. Her questions are mostly
   about other things: her cartoons, people, odd "why" questions. Reviewing more prepared entries therefore cannot be
-  the main way to cover her questions.
+  the main way to cover real questions.
 
 ## Problems seen in what was cited
 

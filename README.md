@@ -14,28 +14,48 @@ Internal names (`curiosity_pet`, `pet-server`, `com.curiositypet.*`) keep the pr
 - **Measured data**: [evals/results/](evals/results/)
 - **Changes**: [CHANGELOG.md](CHANGELOG.md)
 
-## Status (toward the final, 2026-11-23)
+![Kit on the iPad: the kitten, a Start button and a Get Mom or Dad button](docs/images/kit-ipad.jpg)
 
-Each number says whether it is measured, simulated, or still to do.
-- Answer faithfulness, retrieval and spoken answer graded separately on 32 questions: spoken right 23/32 at the
-  midpoint, 30/32 on the final system with the real review state (unsupported "found it" 8/32 to 2/32);
-  [summary](evals/results/2026-11-23-faithfulness-final-summary.md). Final report draft: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
-- Time, through the WebSocket on lookup questions (measured, synthesized voice): first sound 1.2 s median, 1.3 s max;
-  the answer itself 7.8 s median, 8.9 s p90; [summary](evals/results/2026-11-22-latency-summary.md).
-- Network, access, deletion (measured; deletion on a simulated clock): only Wikipedia, Telegram and (when switched
-  on) the online AI are contacted, with 0 private words in 46 utterances; Kit is
-  reachable only through the tailnet, and deleted text is now gone from the database file too;
-  [summary](evals/results/2026-11-22-privacy-verification.md).
-- Real use (measured, counts only): 326 questions in 76 sessions; only 9 of 133 knowledge-like questions were close
-  to a prepared Q&A entry; one lookup had cited an adult magazine, now filtered;
+## How it works
+
+1. **Hears her.** The iPad page streams the microphone to the Mac; Silero VAD finds the end of her sentence and
+   Qwen3-ASR (0.6B, MLX) turns it into text. The audio is not kept.
+2. **Rules in code decide.** Safety checks (harm, danger, death, secrecy, bullying) and fixed answers run before any
+   model. Then Kit looks for an answer in a fixed order: parent-reviewed Q&A (spoken word for word), the offline
+   library (about 535,000 entries), Wikipedia (a privacy-checked topic term only), and, if switched on, an online AI
+   (the same checked term only; its answer is checked on the Mac before it is spoken).
+3. **The model only talks.** Qwen3.5 9B in Ollama puts the material into child-friendly words; Kokoro speaks it,
+   sentence by sentence.
+4. **Parents stay in charge.** A one-tap "Get Mom or Dad" button, category-only Telegram alerts, a review page for
+   answers (`uv run pet-review`) and a facts-only usage log (`uv run pet-log`), all on the Mac.
+
+Code map: `src/curiosity_pet/pipeline.py` (one turn, start to finish), `safety.py`, `privacy.py`, `lookup.py`,
+`library.py`, `qa.py`, `online.py`, `asr.py`, `tts.py`, `server.py` (iPad page and WebSocket), `web/` (the page).
+
+## Status (final, 2026-12-03)
+
+Each number says whether it is measured, simulated, or still to do. Full write-up: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md).
+- In use at home: my daughter and I asked Kit 326 questions in 76 sessions over four days (measured, counts only);
+  only 9 of 133 knowledge-like questions were close to a prepared answer, so the answer order above was introduced;
   [usage and coverage](evals/results/2026-11-23-usage-and-coverage.md).
-- Online AI fallback (experimental, off): 0 private words sent in 24 questions, 10/10 unsuitable answers declined and
-  8/8 ordinary ones spoken by the local check; with the real model (gpt-6.1-terra) 20/20 answers passed, 0 facts
-  wrong, 16/20 answered the question (the 4 misses were search terms that had lost the point), 3.0 s median per call;
-  [evaluation](evals/results/2026-11-23-online-eval.md).
-- One-command check: `uv run python evals/acceptance.py`.
-- Still by hand: a phone outside the tailnet, a real Telegram message, reboot recovery, recognition on her own
-  recordings, the supervised trial.
+- Answer faithfulness, retrieval and spoken answer graded separately on 32 questions: spoken right 23/32 at the
+  midpoint, 30/32 now (unsupported "found it" 8/32 to 2/32);
+  [summary](evals/results/2026-11-23-faithfulness-final-summary.md).
+- Time, through the WebSocket on lookup questions (measured, synthesized voice): first sound 1.2 s median; the answer
+  itself 7.8 s median, 8.9 s p90; [summary](evals/results/2026-11-22-latency-summary.md).
+- Privacy (measured; deletion on a simulated clock): only Wikipedia, Telegram and (when switched on) the online AI are
+  contacted, with 0 private words in 46 test utterances; Kit is reachable only through the tailnet; deleted text is
+  gone from the database file; [summary](evals/results/2026-11-22-privacy-verification.md).
+- Reviewed content: 713 approved Q&A entries; 32 approved by the parent, 681 reviewed by Claude at the parent's
+  request (recorded separately), 30/30 fine in the parent's random spot check;
+  [spot check](evals/results/2026-11-23-qa-spotcheck.md).
+- Online AI fallback (experimental, off by default): 0 private words sent in 24 questions, 10/10 unsuitable answers
+  declined, 20/20 real answers passed the local check; [evaluation](evals/results/2026-11-23-online-eval.md).
+- One command checks the setup: `uv run python evals/acceptance.py` (9 of 9 checks pass, 764 tests).
+- Next: recognition measured on her own recordings (`evals/asr_eval.py`, recordings stay on the Mac), faster answers
+  for library questions, and more reviewed answers grown from her real questions.
+- Buddies: besides the built-in kitten, private characters can be added from the data directory, never from the
+  repository ([docs/SKIN.md](docs/SKIN.md)).
 
 ## Status (midpoint, 2026-11-18)
 
@@ -99,16 +119,36 @@ to it. The iPad reaches it through `tailscale serve`, which gives HTTPS inside t
 encrypted, only devices signed in to the family account). Tailscale Funnel (public access) is off. Knowing the address
 is not enough to use Kit.
 
-## Run
+## Install and run
+
+Hardware: Mac mini M4, 16GB (Apple silicon). Software: macOS, Homebrew, Ollama, Python 3.12, uv, mlx-audio, ffmpeg.
 
 ```bash
-bash setup_mac_mini.sh                  # dependencies, models, baseline (Tailscale must be installed manually)
-uv sync
-uv run python scripts/convert_kokoro.py  # convert Kokoro v1.1-zh weights locally
-uv run pytest
-uv run pet --text                        # chat by typing in the terminal; uv run pet uses the microphone
-uv run pet-server                        # iPad web service, then serve HTTPS with tailscale serve --bg 8730
-uv run pet-log --days 7                  # parent view of the usage log (facts only, no judgments)
+git clone https://github.com/reybao/kit-home-agent.git && cd kit-home-agent
+bash setup_mac_mini.sh                   # Homebrew packages, Ollama as a login agent, base models
+uv sync                                  # Python dependencies
+ollama create pet-chat-9b -f evals/modelfiles/pet-chat-9b.Modelfile   # the 9B chat model used at home
+uv run python scripts/convert_kokoro.py  # convert the Kokoro v1.1-zh voice weights locally
+uv run pet-library build                 # offline library from Wikimedia dumps downloaded first (see the top of src/curiosity_pet/library.py)
+uv run pytest                            # 764 tests
 ```
 
-Hardware: Mac mini M4, 16GB. Software: macOS, Ollama, Python 3.12, uv, mlx-audio.
+Try it:
+
+```bash
+uv run pet --text                        # chat by typing in the terminal; uv run pet uses the microphone
+uv run pet-server                        # the iPad page on http://127.0.0.1:8730
+tailscale serve --bg 8730                # HTTPS for the iPad, inside your own tailnet only
+```
+
+Data lives outside the repository: `PET_DATA_DIR` (development default `~/pet-data-dev/`). Put local choices in
+`settings.json` there, for example `{"chat_model": "pet-chat-9b"}`, plus the optional Telegram and online AI settings.
+
+For everyday use and for parents:
+
+```bash
+scripts/install_services.sh              # LaunchAgents: web service, daily backup, downtime alert
+uv run pet-review                        # review page for answers, on the Mac only
+uv run pet-log --days 7                  # usage log, facts only
+uv run python evals/acceptance.py        # nine checks: tests, service, ports, tailnet-only, deletion, repo scan
+```

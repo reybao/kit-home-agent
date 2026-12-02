@@ -3,7 +3,7 @@
 Everything automatic is in `uv run python evals/acceptance.py --full` (10 checks, about 5 minutes). These need the
 parent, a phone, or the child. Record the result of each in `evals/results/` with its label (measured by hand).
 
-## 1. Spot-check the reviewed Q&A (about 20 minutes)
+## 1. Spot-check the reviewed Q&A (30 entries done 2026-11-29: 30/30 OK; the online answers are still to read)
 
 The parent approved 32 entries; the other 681 were reviewed by Claude at the parent's request (recorded as
 `"by": "claude"`). Read the 30 entries drawn at random in `evals/results/2026-11-23-qa-spotcheck.md` and write OK or
@@ -38,6 +38,10 @@ the parents' phones that the test message, the alert and the "back" message arri
 30 to 50 clips of her questions in Chinese, English and mixed speech, in `~/pet-evals/audio`, each with a `.txt` file of
 the same name holding what she said. Then `uv run python evals/asr_eval.py --runs 2`. It prints totals only; her words
 stay in `~/pet-evals/results/`. Only the printed totals go into the repository.
+
+Quicker: `uv run python evals/prepare_recordings.py --sheet` prints 30 short fictional questions for her to read aloud
+into one voice memo (a two-second pause between them); `--split <memo>` cuts it into clips and writes the transcripts.
+That is read speech, easier than free speech: report it as such.
 
 ## 7. Supervised trial (20 minutes, parent next to her)
 

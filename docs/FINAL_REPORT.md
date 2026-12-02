@@ -12,9 +12,10 @@ by point. Every number carries a label:
 Full results are in [evals/results/](../evals/results/), design reasons in [DECISIONS.md](DECISIONS.md), and
 changes in [CHANGELOG.md](../CHANGELOG.md).
 
-## 1. What she actually used it for
+## 1. What it was actually used for at home
 
-Counts only, from 4 days of real use, 2026-10-24 to 2026-11-18
+Counts only, from 4 days of real use at home, 2026-10-24 to 2026-11-18,
+by the child and the parent together; the log does not record who asked each question
 ([usage and coverage](../evals/results/2026-11-23-usage-and-coverage.md)). **Measured.**
 
 - 326 questions in 76 sessions; 43 were looked up.
@@ -22,12 +23,12 @@ Counts only, from 4 days of real use, 2026-10-24 to 2026-11-18
   (20), people (19), arithmetic (15), and science-type topics, about 40 in total.
 - Of 133 knowledge-like questions, only **9** were close to any of the 713 prepared Q&A entries.
 
-This changed the plan. A prepared, reviewed answer set cannot be the main way to cover her questions. Kit now:
+This changed the plan. A prepared, reviewed answer set cannot be the main way to cover real questions. Kit now:
 
 1. answers from local, reviewed material first;
 2. then from the local library and Wikipedia;
 3. then, as an experiment, from an online model (section 5), whose answers become review candidates, so the
-   reviewed set grows from her real questions.
+   reviewed set grows from real questions.
 
 ## 2. Faithfulness: is what Kit says supported by what it found?
 
@@ -74,8 +75,9 @@ Feedback: a parent-reviewed content set.
 
 - 713 Q&A entries are approved. The parent approved 32 in person. At the parent's request Claude reviewed the other
   681; these are recorded as `"by": "claude"` and reported separately.
-- **To do:** a parent spot check of 30 random Claude-reviewed entries
-  ([sheet](../evals/results/2026-11-23-qa-spotcheck.md)).
+- **Parent spot check (measured, 2026-11-29).** The parent read 30 entries drawn at random from the 681
+  Claude-reviewed ones and found 30/30 OK; no answer was changed
+  ([sheet](../evals/results/2026-11-23-qa-spotcheck.md)). So the parent has read 62 of the 713 in person.
 - Riddles come from a fixed local bank (160 per language). The program checks the answer, never the model.
 - **Library safety (measured).** A real lookup had cited an adult men's magazine. Articles with sexual or adult
   content are now never used: about 950 Wikipedia articles plus a few dictionary and idiom entries. Chinese Wikipedia
@@ -158,4 +160,5 @@ Checks that need a person are in [FINAL_HANDS_ON.md](FINAL_HANDS_ON.md):
 - Recognition has not been measured on her own voice yet.
 - The online fallback has been evaluated on developer-written questions, not yet on her real use.
 - A whole-machine packet capture needs sudo, so it was not done. The network audit covers Kit's own process.
-- 4 days of real use is a small sample.
+- 4 days of real use is a small sample, and it mixes the child's questions with the parent's: the log cannot
+  tell them apart, so none of the usage counts is the child's alone.
