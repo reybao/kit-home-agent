@@ -9,7 +9,7 @@ home. The model suggests, rules in code decide. A separate one-tap button reache
 Internal names (`curiosity_pet`, `pet-server`, `com.curiositypet.*`) keep the project's earlier working title.
 
 - **Architecture and design (technical companion to the October 29 proposal)**: [docs/PROPOSAL.md](docs/PROPOSAL.md)
-- **Rules (hard constraints, component stack, stage acceptance)**: [CLAUDE.md](CLAUDE.md)
+- **Rules (hard constraints, component stack, stage acceptance)**: [RULES.md](RULES.md)
 - **Decision log and reasons for revisions**: [docs/DECISIONS.md](docs/DECISIONS.md)
 - **Measured data**: [evals/results/](evals/results/)
 - **Changes**: [CHANGELOG.md](CHANGELOG.md)
@@ -46,7 +46,7 @@ Each number says whether it is measured, simulated, or still to do. Full write-u
 - Privacy (measured; deletion on a simulated clock): only Wikipedia, Telegram and (when switched on) the online AI are
   contacted, with 0 private words in 46 test utterances; Kit is reachable only through the tailnet; deleted text is
   gone from the database file; [summary](evals/results/2026-11-22-privacy-verification.md).
-- Reviewed content: 713 approved Q&A entries; 32 approved by the parent, 681 reviewed by Claude at the parent's
+- Reviewed content: 713 approved Q&A entries; 32 approved by the parent, 681 reviewed by an AI assistant at the parent's
   request (recorded separately), 30/30 fine in the parent's random spot check;
   [spot check](evals/results/2026-11-23-qa-spotcheck.md).
 - Online AI fallback (experimental, off by default): 0 private words sent in 24 questions, 10/10 unsuitable answers

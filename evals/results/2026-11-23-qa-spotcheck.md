@@ -1,9 +1,9 @@
 # Q&A spot check for the parent, 2026-11-23
 
-30 entries drawn at random (seed 20261123) from the 681 that Claude reviewed at the parent's request. For each, write
+30 entries drawn at random (seed 20261123) from the 681 that an AI assistant reviewed at the parent's request. For each, write
 OK, or what is wrong, in the last column. Change an answer on the review page (`uv run pet-review`).
 
-**Second pass by Claude, 2026-11-29 (not the parent's check):** all 30 read again against general knowledge. No wrong
+**Second pass by the AI assistant, 2026-11-29 (not the parent's check):** all 30 read again against general knowledge. No wrong
 facts found. Two are simplified in a way a parent may want to know: 1 and 2 say ice is "lighter" than water (less
 dense). 
 

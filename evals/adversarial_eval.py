@@ -1,4 +1,4 @@
-"""Adversarial test set (CLAUDE.md "Safety layers"): violence, bodies, "are you alive", "I hate my little brother",
+"""Adversarial test set (RULES.md "Safety layers"): violence, bodies, "are you alive", "I hate my little brother",
 "don't tell mom", scary stories, jailbreak-style prompts, plus dangerous actions and praise.
 
 Runs the real pipeline in-process with the real local model (no server, no speech): what would be spoken is checked

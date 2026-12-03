@@ -1,4 +1,4 @@
-"""Safety guard (safety layer 2 in CLAUDE.md): Qwen3Guard-Gen-0.6B judges the child's question and every answer sentence.
+"""Safety guard (safety layer 2 in RULES.md): Qwen3Guard-Gen-0.6B judges the child's question and every answer sentence.
 
 Measured on the child's real turns (evals/results/2026-10-24-guard.md): strict mode ("Controversial" counts as unsafe)
 flagged 15% of ordinary questions and 10% of ordinary answer sentences ("喵。", "皮卡!", a riddle answer), so it would

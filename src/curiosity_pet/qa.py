@@ -1,5 +1,5 @@
 """Reviewed child Q&A: short answers to the questions a 7-year-old asks, written offline by a large model and approved
-by the parent before the child hears them (CLAUDE.md "Knowledge base", source priority 1).
+by the parent before the child hears them (RULES.md "Knowledge base", source priority 1).
 
 Seed files live in the repo (data/qa_zh.json, data/qa_en.json). The parent's verdicts live outside git in
 DATA_DIR/library/qa_status.json (with any answer text or extra phrasings the parent wrote; the seed is never changed),
@@ -196,7 +196,7 @@ class QAStore:
         return record.get("by", "parent") if record.get("status") in ("approved", "rejected") else None
 
     def set_status(self, ids, status: str, by: str = "parent") -> int:
-        """by: who decided ("parent", or "claude" when the parent delegated the review); reports count them apart."""
+        """by: who decided ("parent", or "assistant" when the parent delegated the review); reports count them apart."""
         assert status in STATUSES
         known = self.entries()
         data = dict(self._statuses())

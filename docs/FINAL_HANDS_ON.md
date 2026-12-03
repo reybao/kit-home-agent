@@ -5,8 +5,8 @@ parent, a phone, or the child. Record the result of each in `evals/results/` wit
 
 ## 1. Spot-check the reviewed Q&A (30 entries done 2026-11-29: 30/30 OK; the online answers are still to read)
 
-The parent approved 32 entries; the other 681 were reviewed by Claude at the parent's request (recorded as
-`"by": "claude"`). Read the 30 entries drawn at random in `evals/results/2026-11-23-qa-spotcheck.md` and write OK or
+The parent approved 32 entries; the other 681 were reviewed by an AI assistant at the parent's request (recorded
+apart). Read the 30 entries drawn at random in `evals/results/2026-11-23-qa-spotcheck.md` and write OK or
 what is wrong for each; fix answers on the review page (`uv run pet-review`, http://127.0.0.1:8732, this Mac only). Also read the online AI answers in
 `evals/results/2026-11-23-online-live-raw.json` and mark any that are wrong for a 7-year-old.
 

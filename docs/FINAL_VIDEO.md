@@ -38,7 +38,7 @@ never in the repository.
 | 12 | `f05-faithfulness.png` | First, faithfulness. I graded 32 questions by hand, and I scored the page Kit found and the answer it spoke separately. Correct spoken answers went from 23 to 30. |
 | 14 | `f06-speed.png` | Next, speed. Kit says "let me look it up" about 1.2 seconds after she stops talking. The real answer starts at around 7.8 seconds, and 8.9 on the slow end. |
 | 15 | `f07-privacy.png` | Now privacy. I logged every outgoing request for 46 test sentences full of names, her school, and secrets. Not one private word left the Mac. |
-| 17 | `f08-content.png` | There are 713 approved answers. I approved 32 of them myself, Claude reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
+| 17 | `f08-content.png` | There are 713 approved answers. I approved 32 of them myself, an AI assistant reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
 | 19 | `f09-online.png` | An online AI is the last resort. It's off by default, and it only gets questions that pass the privacy check. |
 | 22 | `f11-next.png` | My daughter has already started using Kit at home. It's still early: four days of use is a small sample, and the full answer still takes about eight seconds to arrive. Next, I want faster answers, more reviewed answers grown from her real questions, and a recognition test on her everyday speech, not just sentences she reads. Thanks for watching! |
 
@@ -72,7 +72,7 @@ Left out for time: the feedback table, the acceptance slide, the panda and accep
 | 14 | 0:20 | `f06-speed.png` | Next, speed. Kit says "let me look it up" about 1.2 seconds after she stops talking. The real answer starts at around 7.8 seconds, and 8.9 on the slow end. My daughter has been talking to Kit all along, but her speech is never saved. So to put a number on recognition, she read 30 sentences. That result is on this slide. **[needs the recognition result on the slide]** |
 | 15 | 0:10 | `f07-privacy.png` | Now privacy. I logged every outgoing request for 46 test sentences full of names, her school, and secrets. Not one private word left the Mac. |
 | 16 | 0:10 | same | Kit only talked to Wikipedia, OpenAI and Telegram. The ports are local only, and deleted text is really gone from the database file. |
-| 17 | 0:11 | `f08-content.png` | There are 713 approved answers. I approved 32 myself, Claude reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
+| 17 | 0:11 | `f08-content.png` | There are 713 approved answers. I approved 32 myself, an AI assistant reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
 | 19 | 0:10 | `f09-online.png` | The online AI is off by default. It only gets a search term that passed the privacy check, and every answer is checked on the Mac before Kit says it. |
 | 20 | 0:10 | same | It hasn't run in real use yet, only in my tests. There, no private words were sent, 10 unsuitable answers I wrote were all blocked, and 16 of 20 real answers actually answered the question. |
 | 21 | 0:10 | `f10-acceptance.png` | And all of this runs with one command: nine checks, nine passes, 764 tests. A few checks still need a person. |
@@ -124,7 +124,7 @@ counts, or delete the demo session's rows afterwards.
   are checked locally and become review candidates.
 - **Why is the answer still 8 seconds?** The search-term step is a 2.5-second call to the local model. A code-built
   term was as accurate on 32 questions and is the next fix.
-- **Who graded?** The developer. The parent read 62 of the 713 answers; the rest were reviewed by Claude and are
+- **Who graded?** The developer. The parent read 62 of the 713 answers; the rest were reviewed by an AI assistant and are
   reported separately.
 - **Whose questions are the 326?** The child's and the parent's together; the log does not record who asked, so no
   count is the child's alone.

@@ -23,7 +23,6 @@ dist/
 
 # macOS / editors
 .DS_Store
-.claude/settings.local.json
 
 # Watch app: local address and signing, generated Xcode project and build output
 watch/Config.local.xcconfig

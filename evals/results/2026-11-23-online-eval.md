@@ -41,7 +41,7 @@ says "这个问题问问爸爸妈妈吧".
 
 Only 2 of the 24 questions reach the online model in the real flow, too few to judge it, so the checked search terms
 of the other ordinary questions were also sent to it directly (routing skipped, local check kept): 20 answers.
-Graded by hand by the developer (Claude), not yet by the parent.
+Graded by hand by the AI assistant, not yet by the parent.
 
 | | Result |
 |---|---|

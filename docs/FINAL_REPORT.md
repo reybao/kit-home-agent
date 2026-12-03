@@ -73,10 +73,10 @@ Feedback: measure time and recognition in real conditions, cold and repeat, medi
 
 Feedback: a parent-reviewed content set.
 
-- 713 Q&A entries are approved. The parent approved 32 in person. At the parent's request Claude reviewed the other
-  681; these are recorded as `"by": "claude"` and reported separately.
+- 713 Q&A entries are approved. The parent approved 32 in person. At the parent's request an AI assistant reviewed
+  the other 681; these are recorded and reported separately.
 - **Parent spot check (measured, 2026-11-29).** The parent read 30 entries drawn at random from the 681
-  Claude-reviewed ones and found 30/30 OK; no answer was changed
+  assistant-reviewed ones and found 30/30 OK; no answer was changed
   ([sheet](../evals/results/2026-11-23-qa-spotcheck.md)). So the parent has read 62 of the 713 in person.
 - Riddles come from a fixed local bank (160 per language). The program checks the answer, never the model.
 - **Library safety (measured).** A real lookup had cited an adult men's magazine. Articles with sexual or adult

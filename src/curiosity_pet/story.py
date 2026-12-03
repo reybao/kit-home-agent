@@ -1,4 +1,4 @@
-"""Storytelling and bedtime modes (CLAUDE.md "Storytelling mode"), run by the program.
+"""Storytelling and bedtime modes (RULES.md "Storytelling mode"), run by the program.
 
 - Original short stories with a fixed structure: who, a small problem, how it is solved, a warm ending. The child picks
   the protagonist and setting; if the request does not say, the pet asks once ("主角是谁?在哪里发生?").

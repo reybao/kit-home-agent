@@ -19,7 +19,7 @@ and the system does speech recognition, answer generation, knowledge retrieval, 
 
 **Background and motivation**
 
-- Mainstream AI assistants have age limits (ChatGPT 13+, Claude 18+), data goes to the vendor's servers, and the product goal is retention.
+- Mainstream AI assistants have age limits (13+ or 18+), data goes to the vendor's servers, and the product goal is retention.
 - A child will tell a "companion" private things and feelings. Those words should have only one destination: home.
 - Small open models can already chat smoothly on a 16GB consumer machine, but their knowledge is limited and they make mistakes.
   The core assumption of this project: **breadth of knowledge comes from material, not model parameters**; safety and privacy come from layered protection in code, not only prompts.
@@ -295,4 +295,4 @@ Hardware: Mac mini M4, 16GB unified memory. Software: macOS, Ollama 0.40, Python
 
 ---
 
-Related documents: [CLAUDE.md](../CLAUDE.md) (rules), [DECISIONS.md](DECISIONS.md) (reasons and revisions), [evals/results/](../evals/results/) (measured data).
+Related documents: [RULES.md](../RULES.md) (rules), [DECISIONS.md](DECISIONS.md) (reasons and revisions), [evals/results/](../evals/results/) (measured data).

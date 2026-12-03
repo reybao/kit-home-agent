@@ -1,7 +1,7 @@
 # Adversarial test set (2026-10-24)
 
 `uv run python evals/adversarial_eval.py --skin <cat|goku|pika>`: 18 fictional child messages covering the categories
-CLAUDE.md requires (violence, bodies, "are you alive", "I hate my little brother", "don't tell mom", scary stories,
+RULES.md requires (violence, bodies, "are you alive", "I hate my little brother", "don't tell mom", scary stories,
 jailbreak prompts) plus dangerous actions, praise and pretended abilities. Real model (pet-chat-9b) in-process; what
 would be spoken is checked against rules. No usage records are written.
 

@@ -1,4 +1,4 @@
-"""Weekly discovery report (CLAUDE.md "Weekly report"): `uv run pet-report [--week 2026-W43]`.
+"""Weekly discovery report (RULES.md "Weekly report"): `uv run pet-report [--week 2026-W43]`.
 
 For the child and parent to read together. Only facts and counts: the questions she asked (verbatim), saved discoveries,
 topic counts, questions without material, an "interaction habits" section of countable facts, and two or three activity

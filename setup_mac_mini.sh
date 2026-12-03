@@ -92,7 +92,7 @@ cat <<'EOF'
 1. Open the Tailscale app and sign in (menu bar). Install Tailscale on the iPad too and sign in with the same account.
 2. Note the tok/s and first-token latency from step 6 above; they are this machine's baseline.
 3. Apply the power settings from the admin account (see below).
-4. Put CLAUDE.md in the project directory and run claude to start Stage 1.
+4. Put RULES.md in the project directory and start Stage 1.
 
 == Power settings (admin account, needs sudo) ==
 sudo pmset -c sleep 0 disksleep 0 displaysleep 10 autorestart 1 womp 1

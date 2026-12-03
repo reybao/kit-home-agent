@@ -1,4 +1,4 @@
-"""What the pet may remember (CLAUDE.md "Memory and data model"): interests the child states herself, and discoveries she
+"""What the pet may remember (RULES.md "Memory and data model"): interests the child states herself, and discoveries she
 asks to keep. Nothing else; no free text about her, no chat history.
 
 - Interest cards: only from the child's own words ("我喜欢恐龙", "I love space"), only from a fixed list of topics, visible

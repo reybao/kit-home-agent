@@ -1,7 +1,7 @@
 # Proposal deck: revision plan (PS06, 1.125 Agentic Engineering)
 
 Due 2026-10-29 9:00 ET as `<github-username>/proposal.pdf` (PR to onexi/ps06), five-minute talk on the same deck.
-Base: the existing Slides artifact "Curiosity Pet Proposal" (https://claude.ai/artifact/E2B8gNAny1zV9q3TE4yiEQ),
+Base: the existing slide deck "Curiosity Pet Proposal",
 cover plus five slides in the course's suggested order. Keep its look (dark/light alternation, Syne + Manrope,
 orange for her data, teal for public facts, blue for the agent) and its cover story. The changes below bring it in line
 with the 10-25 direction and with what the system will actually do; it is a proposal, so "already done" content goes.

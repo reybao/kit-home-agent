@@ -8,7 +8,7 @@ measured numbers in [evals/results/](evals/results/).
 - Library: articles with sexual or adult content are never used; a Chinese Wikipedia article about a film, magazine or
   other work is used only on an exact title match, when a work was asked about, or for a children's work (a lookup
   had cited an adult men's magazine). Ranking check still 53/53.
-- Q&A: the remaining 681 entries reviewed by Claude at the parent's request, recorded as `"by": "claude"`; Chinese
+- Q&A: the remaining 681 entries reviewed by an AI assistant at the parent's request, recorded apart from the parent's; Chinese
   matching ignores "小朋友/孩子", counts "蓝蓝" as "蓝", and backs up words with characters (zh right 35 to 56 of 120).
 - Online AI fallback (`online.py`, off by default): last source, knowledge questions only, sends only the checked
   search term, checks the answer on the Mac, says it came from "another AI online", logs every call (`pet-log`,
@@ -79,7 +79,7 @@ stay in the local data directory.
   idiom stories and poems come from it; a parent-reviewed child Q&A set (pending review until approved).
 - Calling a parent over Telegram after the child confirms (fixed text, per-parent 2-minute limit, every attempt logged);
   category-only alerts for talk about hurting oneself or others (off by default). Both are parent-confirmed exceptions
-  to hard constraint 1 (see CLAUDE.md).
+  to hard constraint 1 (see RULES.md).
 - Parent notes: what the child said that a parent may want to know, verbatim with time and a plain category, 30 days,
   parent-only.
 - Memory the child chooses: interest cards ("我喜欢恐龙") and My Discoveries ("收藏这个").

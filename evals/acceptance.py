@@ -140,7 +140,7 @@ SECRET = re.compile(r"\d{8,10}:[A-Za-z0-9_-]{35}|sk-[A-Za-z0-9]{20,}|BSA[A-Za-z0
 def repo_clean():
     files = sh("git", "ls-files", "--cached", "--others", "--exclude-standard").stdout.split()
     banned = [f for f in files if re.search(r"(settings\.json|\.db|\.sqlite|\.wav|\.m4a|\.mp3|qa_status\.json)$", f)
-              and not f.startswith(("src/curiosity_pet/web/", ".claude/"))]  # .claude/ is editor config, not pet data
+              and not f.startswith("src/curiosity_pet/web/")]
     hits = []
     for f in files:
         p = ROOT / f

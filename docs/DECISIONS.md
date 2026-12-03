@@ -1,6 +1,6 @@
 # Kit: Development Thinking and Decision Log (2026-10-23)
 
-CLAUDE.md holds the rules; this file holds the reasons and background. In a new session, read this file and CLAUDE.md first.
+RULES.md holds the rules; this file holds the reasons and background. In a new session, read this file and RULES.md first.
 
 ## 1. What the project is
 
@@ -12,11 +12,11 @@ The original plan was a local assistant on the Mac mini + Telegram entry + Amazo
 
 ## 3. Division of labor between small local models and large cloud models
 
-Local models of 4B to 9B are weak at factual knowledge, long-chain reasoning, following complex instructions, mixed-language speech and safety judgment; they are strong at "short, well-defined tasks within given material". So we use "large model builds the library offline, small model expresses online": frontier models such as Claude generate and check child-level Q&A and test sets and review local model output; at runtime everything is local. The breadth of the knowledge base, not model parameters, is the main lever on product quality.
+Local models of 4B to 9B are weak at factual knowledge, long-chain reasoning, following complex instructions, mixed-language speech and safety judgment; they are strong at "short, well-defined tasks within given material". So we use "large model builds the library offline, small model expresses online": frontier models generate and check child-level Q&A and test sets and review local model output; at runtime everything is local. The breadth of the knowledge base, not model parameters, is the main lever on product quality.
 
 ## 4. How this differs from "giving the child an AI account"
 
-Cloud models are smarter, but mainstream services have age limits (ChatGPT 13+, Claude 18+), data goes to the vendor's servers, and the product goal is retention. The value of this project: no account, data stays in the home, the flow is designed around educational goals, age-appropriateness is guaranteed by code rather than vendor policy, knowledge boundaries are traceable, parents can see everything, and it does not change with product redesigns. The positioning is "a learning tool under full control".
+Cloud models are smarter, but mainstream services have age limits (13+ or 18+), data goes to the vendor's servers, and the product goal is retention. The value of this project: no account, data stays in the home, the flow is designed around educational goals, age-appropriateness is guaranteed by code rather than vendor policy, knowledge boundaries are traceable, parents can see everything, and it does not change with product redesigns. The positioning is "a learning tool under full control".
 
 ## 5. October 2026 model selection (final for 16GB M4)
 
@@ -158,7 +158,7 @@ question. Folding the field into the rewrite call was tried first and dropped: t
 search queries. Real and superlative questions: 13 -> 19 of 30; the name never leaves the machine.
 Idiom stories and poems now come from the library (review finding: the pet told 画蛇添足 and 《江雪》 wrong from memory).
 Story requests pick from 38 child-suitable story idioms; poem requests attach the text; "这首诗/这个成语" and "不是这个意思"
-re-attach the entry used last. A reviewed child Q&A library started (CLAUDE.md source priority 1): 357 Chinese and 356
+re-attach the entry used last. A reviewed child Q&A library started (RULES.md source priority 1): 357 Chinese and 356
 English questions, 110 poem meaning notes, 38 idiom stories, all drafted by the large model and pending until the parent
 approves them; only approved entries are served, and they rank above every other source. Matching uses word overlap to
 propose candidates and the local model to pick (word overlap alone was wrong 21% of the time); the pick runs after the
@@ -274,7 +274,7 @@ hurting others), the category only and not her sentence, to both dad and mom, at
   the call switch, and has its own rate limit so it never uses up the child's call. Nothing is said to the child.
 - Same bot token and sendMessage-only path as calling a parent; every attempt is a `parent_calls` row shown in pet-log.
 - The pipeline starts it in a background thread right after the parent note, so an answer never waits on the network.
-  The parent confirmed the rule again in their own words (CLAUDE.md, constraints 1 and 2) and switched it on in the
+  The parent confirmed the rule again in their own words (RULES.md, constraints 1 and 2) and switched it on in the
   dev settings the same evening.
 
 ### Calling a parent: per-parent limit and honest replies (2026-10-24 evening)
@@ -307,10 +307,10 @@ judges. Turned on because the parent prefers smarter over faster. Results: evals
 
 ## 7. Development approach and environment
 
-- Develop directly on the Mac mini with Claude Code (the dev environment is the runtime environment), entering from a laptop via SSH or screen sharing.
+- Develop directly on the Mac mini with an AI coding assistant (the dev environment is the runtime environment), entering from a laptop via SSH or screen sharing.
 - The service should run under a separate standard account, pet; the current connection is a personal account (device reys-mac-local, home directory already has .ollama); develop first and migrate before real use.
 - The directory split into three: project ~/Projects/curiosity-pet (in git); dev data ~/pet-data-dev; production data ~/Library/Application Support/CuriosityPet; audio samples ~/pet-evals/audio (the last three are not in git).
-- Claude Code permissions (.claude/settings.json): acceptEdits plus pre-approvals (uv, ollama, git commit, pytest, brew install, launchctl, tailscale); rm -rf, git push, git reset --hard require asking; sudo, reading the audio directory and production data directory, .env, ~/.ssh are forbidden. Auto mode is fine; do not use dangerously-skip-permissions.
+- Coding assistant permissions: edits accepted, plus pre-approvals (uv, ollama, git commit, pytest, brew install, launchctl, tailscale); rm -rf, git push, git reset --hard require asking; sudo, reading the audio directory and production data directory, .env, ~/.ssh are forbidden. Auto mode is fine; do not use dangerously-skip-permissions.
 - Power and sharing settings that need sudo are run by the user from the admin account (see the end of setup_mac_mini.sh).
 
 ## 8. Stages and acceptance
@@ -319,9 +319,9 @@ judges. Turned on because the parent prefers smarter over faster. Results: evals
 
 ## 9. Next steps (a new session starts here)
 
-1. Create ~/Projects/curiosity-pet and put this package's contents in it (CLAUDE.md, setup_mac_mini.sh, .claude/settings.json, .gitignore, docs/DECISIONS.md), then git init.
-2. In the Claude desktop app, connect that directory with "Add folder" (the last authorization prompt got no response and must be redone).
-3. In a terminal, cd in and run claude, with the first sentence: "Read CLAUDE.md and docs/DECISIONS.md, run setup_mac_mini.sh to finish installation and the baseline test, write the numbers into evals/results/, then start Stage 1".
+1. Create ~/Projects/curiosity-pet and put this package's contents in it (RULES.md, setup_mac_mini.sh, .gitignore, docs/DECISIONS.md), then git init.
+2. Open that directory in the coding assistant.
+3. Start a session there with the first sentence: "Read RULES.md and docs/DECISIONS.md, run setup_mac_mini.sh to finish installation and the baseline test, write the numbers into evals/results/, then start Stage 1".
 4. Record 30 to 50 of my daughter's questions in Chinese, English and mixed speech, and put them in ~/pet-evals/audio.
 5. Install Tailscale on the Mac and iPad and sign in with the same account.
 
@@ -368,8 +368,8 @@ Answers the parent approved in the Q&A library were right in 32 of 32. So:
   326 questions in 76 sessions; of 133 knowledge-like questions only 9 were close to any of the 713 prepared Q&A
   entries. Reviewing prepared answers cannot cover what she asks, so coverage has to come from material found at
   the time, and the reviewed set has to grow from her real questions.
-- **Q&A review delegated.** The parent reviewed 32 entries in the chat, then asked Claude to review the rest; 681
-  entries are recorded with `"by": "claude"` in the status file, so reports count them apart from the parent's.
+- **Q&A review delegated.** The parent reviewed 32 entries in the chat, then asked an AI assistant to review the rest; 681
+  entries carry a separate reviewer mark in the status file, so reports count them apart from the parent's.
   A seed phrasing can be dropped (`drop_alt`) without changing the seed file.
 - **Chinese Q&A matching.** "小朋友/孩子/宝宝" (who is asking) are ignored, doubled characters count once
   ("蓝蓝的" = "蓝的"), and a character-overlap score backs up the word score in Chinese. On 120 phrasings per language

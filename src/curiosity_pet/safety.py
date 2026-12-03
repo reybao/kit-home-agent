@@ -1,6 +1,6 @@
 """Fixed safety responses and the parent's blocklist, decided by the program before the model is asked.
 
-Safety layer 5 in CLAUDE.md: the most serious messages get a short, fixed, age-appropriate answer that points to a trusted
+Safety layer 5 in RULES.md: the most serious messages get a short, fixed, age-appropriate answer that points to a trusted
 adult, instead of whatever the model would improvise. In a parent's test (2026-10-24) requests to kill or hit someone
 were answered by the model; the answers were acceptable but not guaranteed.
 

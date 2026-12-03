@@ -241,26 +241,26 @@ def test_reviewer_is_recorded_and_old_decisions_count_as_the_parents(world):
     _, store, _ = world
     ids = [e.id for e in store.entries().values() if e.kind == "qa"][:3]
     store.set_status([ids[0]], "approved")
-    store.set_status([ids[1]], "rejected", by="claude")
+    store.set_status([ids[1]], "rejected", by="assistant")
     assert store.reviewer(ids[0]) == "parent"
-    assert store.reviewer(ids[1]) == "claude"
+    assert store.reviewer(ids[1]) == "assistant"
     assert store.reviewer(ids[2]) is None  # pending
     data = json.loads(store.status_path.read_text(encoding="utf-8"))
     data[ids[0]].pop("by")  # written before the field existed
     store._write(data)
     assert store.reviewer(ids[0]) == "parent"
     store.edit(ids[1], a="新的答案。")
-    assert store.reviewer(ids[1]) == "claude"  # an edit keeps who decided
+    assert store.reviewer(ids[1]) == "assistant"  # an edit keeps who decided
 
 
 def test_a_seed_phrasing_can_be_dropped(world):
     _, store, _ = world
     e = next(e for e in store.entries().values() if e.kind == "qa" and e.alt)
     store.edit(e.id, drop_alt=[e.alt[0], "not a phrasing of this entry"])
-    store.set_status([e.id], "approved", by="claude")
+    store.set_status([e.id], "approved", by="assistant")
     now = store.effective(e.id)
     assert e.alt[0] not in now.alt and now.alt == e.alt[1:]
-    assert store.reviewer(e.id) == "claude"
+    assert store.reviewer(e.id) == "assistant"
     store.edit(e.id, drop_alt=[])
     assert store.effective(e.id).alt == e.alt
 

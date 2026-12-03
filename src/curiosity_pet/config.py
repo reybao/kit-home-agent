@@ -52,7 +52,7 @@ HELPER_MODEL = os.environ.get("PET_HELPER_MODEL", str(_settings.get("helper_mode
 # Context-aware intent judgment before the handlers (router.py); off until the replay evaluation shows it is better
 ROUTER = bool(_settings.get("router", False))
 
-# An exploration wraps up on its own after this many minutes (CLAUDE.md: 10 to 15; the pet never tries to keep the child)
+# An exploration wraps up on its own after this many minutes (RULES.md: 10 to 15; the pet never tries to keep the child)
 WRAP_UP_MINUTES = float(_settings.get("wrap_up_minutes", 15))
 
 # Web lookup (Wikipedia): the parent switch and the contact info Wikimedia requires. No contact info means no web access.

@@ -2,7 +2,7 @@
 
 Same 32 developer-written questions and method as
 [2026-11-22-faithfulness-summary.md](2026-11-22-faithfulness-summary.md), run on the shipped configuration with the real
-review state (713 Q&A approved: 32 by the parent, 681 by Claude), after the Chinese Q&A matching and library safety
+review state (713 Q&A approved: 32 by the parent, 681 by an AI assistant), after the Chinese Q&A matching and library safety
 changes. Local library and Q&A only (no network). Graded by hand by the developer: [grades](2026-11-23-faithfulness-final-grades.json);
 generated table and answers: [2026-11-23-faithfulness-final.md](2026-11-23-faithfulness-final.md).
 

@@ -1,8 +1,8 @@
 #!/bin/bash
-# Install the pet's LaunchAgents for the current user (meant to be the standard user "pet", see CLAUDE.md):
+# Install the pet's LaunchAgents for the current user (meant to be the standard user "pet", see RULES.md):
 # the web service (restarts on crash, starts at login), the daily backup and the downtime alert (every 2 minutes). Ollama's agent is set up by setup_mac_mini.sh.
 # Usage: scripts/install_services.sh [--dry-run] [--data-dir DIR] [--backup-dir DIR]
-# Default data dir is the production one, ~/Library/Application Support/CuriosityPet (CLAUDE.md hard constraint 5).
+# Default data dir is the production one, ~/Library/Application Support/CuriosityPet (RULES.md hard constraint 5).
 set -euo pipefail
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 DATA_DIR="$HOME/Library/Application Support/CuriosityPet"
