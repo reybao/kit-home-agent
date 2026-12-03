@@ -390,3 +390,11 @@ Answers the parent approved in the Q&A library were right in 32 of 32. So:
   can open; the online model fills the gaps. Riddles stay with the local bank.
 - **A library that grows.** Each spoken online answer is saved as a pending Q&A candidate (local file, outside git).
   The review page lists these first; once approved, the question is answered offline from the Q&A set.
+- **The online AI gets the question, through a gatekeeper (2026-12-02, parent decision).** Recording the final demo
+  showed the cost of sending only a search term: for "金毛犬为什么会掉毛?" the online model received "金毛犬 掉毛" and
+  described shedding without saying why. The parent's rule: the question may go out as long as nothing personal can,
+  and that has to be enforced in code. `privacy.check_question` is that gate. It is rule-based and can only say no:
+  the question must pass every search-term rule, must not be about the pet or carry a lead-in, a time or a place of
+  her day, and compared with the already-checked term may add only question words and grammar. A name the parent
+  never listed therefore fails ("小美家的金毛犬为什么会掉毛?"), and so does "Why can I see the moon?" (first person);
+  in those cases the term is sent as before. Wikipedia still gets the term only. The log shows exactly what was sent.

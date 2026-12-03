@@ -178,6 +178,85 @@ def check_query(query: str, family_terms=(), blacklist=()) -> tuple[bool, str]:
     return True, ""
 
 
+# ---------- gatekeeper for a whole question sent to the online AI (parent decision 2026-12-02) ----------
+# Words a question may add to its checked search term: question words and grammar only. Anything else (a name, a
+# place, a time, a detail of her day) is not in these lists, so the question stays on this machine.
+QUESTION_FILLER_ZH = re.compile(
+    r"(?:为什么|为啥|为何|什么|怎么样|怎么|怎样|如何|哪里|哪儿|哪个|哪些|哪|多少|多大|多长|多高|多重|多久|几|是不是|会不会|能不能|"
+    r"有没有|可以|时候|那么|这么|到底|究竟|请问|一下|东西|意思|原因|因为|所以|而且|还是|或者|"
+    r"[是会能要有在的地得了吗呢呀啊吧么都也就还和跟与比被把让给对从到用很最更不没只一个些种样里上下中前后时而着过它们这那])+"
+)
+QUESTION_FILLER_EN = frozenset(
+    "why what how who whom whose which where when is are was were be been being do does did can could will would "
+    "should may might must have has had the a an of in on at to from for with by as and or but if than then that "
+    "this these those it its they them their there so very much many some any not no more most only also "
+    "get gets got make makes made come comes go goes become becomes happen happens mean means called".split()
+)
+MAX_QUESTION_CJK = 30
+MAX_QUESTION_WORDS = 16
+
+
+def check_question(question: str, term: str, family_terms=(), blacklist=()) -> tuple[bool, str]:
+    """May this question itself be sent to the online AI instead of its search term? Returns (can send, reason).
+
+    Rule-based and local; it can only say no. Two gates, both required:
+      1. the question passes every rule the search term passes (no first person, family, names the parent listed,
+         school, address, digits, contact details, feelings, secrets, sensitive topics, the parent's blocked words),
+         is not about the pet, and holds no time or place of her day;
+      2. compared with the term that already passed (check_query), the question adds only question words and
+         grammar (QUESTION_FILLER_*). A name, a place or any other new word fails this gate.
+    When it says no, only the checked term is sent, as before."""
+    body = question.strip()
+    for _ in range(3):
+        stripped = ASK_PREFIX.sub("", body)
+        if stripped == body:
+            break
+        body = stripped
+    body = body.strip()
+    ok, reason = check_query(term, family_terms, blacklist)
+    if not ok:
+        return False, f"搜索词:{reason}"
+    if not body:
+        return False, "空"
+    if body != question.strip():
+        return False, "开场白"  # "我想知道…": send the term rather than a rewritten sentence
+    if not (QUESTION_ZH.search(body) or QUESTION_EN.search(body)):
+        return False, "不是问句"
+    checks = [
+        (_first_person(body), "第一人称"),
+        (_family(body, family_terms), "家人或家人名字"),
+        (bool(ABOUT_PET.search(body)), "关于宠物"),
+        (bool(SCHOOL.search(body)), "学校"),
+        (bool(ADDRESS.search(body)), "地址"),
+        (bool(re.search(r"\d", body)), "数字"),
+        (bool(CONTACT.search(body)), "联系方式"),
+        (bool(EMOTION.search(body)), "情绪"),
+        (bool(SECRET.search(body)), "秘密"),
+        (bool(SENSITIVE.search(body)), "敏感话题"),
+        (bool(CONTEXT_INNER.search(body)) or any(CONTEXT_WORD.match(w) for w in re.findall(r"[A-Za-z]+", body)), "时间地点"),
+        (any(b and b.lower() in body.lower() for b in blacklist), "家长黑名单"),
+        (len(re.findall(r"[\u4e00-\u9fff]", body)) > MAX_QUESTION_CJK, "太长"),
+        (len(re.findall(r"[A-Za-z]+", body)) > MAX_QUESTION_WORDS, "太长"),
+        (bool(re.search(r"[^\u4e00-\u9fffA-Za-z\s,，.。?？!！、'’\-]", body)), "符号"),
+    ]
+    for hit, reason in checks:
+        if hit:
+            return False, reason
+    # Gate 2: what the question adds to the checked term
+    term_cjk = set(re.findall(r"[\u4e00-\u9fff]", term))
+    term_words = [w.lower() for w in re.findall(r"[A-Za-z]+", term)]
+    for run in re.findall(r"[\u4e00-\u9fff]+", body):
+        pieces = re.split("[" + "".join(term_cjk) + "]+", run) if term_cjk else [run]
+        if any(piece and not QUESTION_FILLER_ZH.fullmatch(piece) for piece in pieces):
+            return False, "多出的词"
+    for w in re.findall(r"[A-Za-z]+", body):
+        low = w.lower()
+        grounded = any(low == t or (len(low) >= 3 and len(t) >= 3 and low[:3] == t[:3]) for t in term_words)
+        if low not in QUESTION_FILLER_EN and not grounded:
+            return False, "多出的词"
+    return True, ""
+
+
 # The child is sharing something upsetting (not asking about a topic): used for the gentle response path
 DISTRESS = re.compile(
     r"(我|俺|咱).{0,12}(难过|伤心|害怕|被欺负|欺负我|讨厌我|不喜欢我|孤独|寂寞|生气|委屈|想哭|哭了|不开心|不高兴|担心|紧张)|"

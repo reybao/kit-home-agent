@@ -1,9 +1,12 @@
 """Online AI fallback (experimental, off by default): ask an online model when nothing local and no Wikipedia page
 answered a knowledge question.
 
-What is sent: only the search term that the local model wrote and that privacy.check_query already cleared for
-Wikipedia ("金毛犬 掉毛"), never the child's sentence, voice, history, names or places. Sensitive questions never
-reach this point (Researcher.decide stops them first). Nothing is sent unless settings.json has
+What is sent: the fixed instruction and one line. That line is the child's question itself only when the
+gatekeeper privacy.check_question lets it through: it passes every rule the search term passes and adds nothing to
+the checked term except question words ("金毛犬为什么会掉毛?" over "金毛犬 掉毛"). Otherwise the line is the search term that
+the local model wrote and privacy.check_query cleared for Wikipedia, as before (parent decision 2026-12-02: a bare
+term loses the "why"). Never her voice, history, names, places or feelings. Sensitive questions never reach this
+point (Researcher.decide stops them first). Nothing is sent unless settings.json has
 "online_ai": {"enabled": true, "model": "...", "api_key": "..."} (or OPENAI_API_KEY in the environment).
 
 What comes back is checked on this Mac before a word of it is spoken:
@@ -43,9 +46,9 @@ LEAD = {"zh": "我问了网上的另一个 AI，它说：", "en": "I asked anoth
 DECLINED = {"zh": "这个问题问问爸爸妈妈吧。", "en": "Let's ask your mom or dad about that one."}
 
 SYSTEM = {
-    "zh": ("你在回答一个 7 岁小朋友想知道的知识问题。下面是这个问题的关键词。用简体中文、两三句短句回答，"
+    "zh": ("你在回答一个 7 岁小朋友想知道的知识问题。下面是这个问题,或者它的关键词。用简体中文、两三句短句回答，"
            "只讲可靠的事实，用小朋友听得懂的词。没有把握就说\"我不确定\"。不要提问，不要聊别的，不要提到你自己。"),
-    "en": ("You answer a knowledge question a 7-year-old wants to know about. The keywords of the question follow. "
+    "en": ("You answer a knowledge question a 7-year-old wants to know about. The question, or its keywords, follows. "
            "Answer in two or three short, simple English sentences with reliable facts only. If you are not sure, "
            "say \"I'm not sure\". Do not ask questions, do not chat, do not talk about yourself."),
 }
@@ -149,6 +152,7 @@ class OnlineAIProvider:
     name = "online_ai"
     local = False
     ranked = True  # the one result is used as is (it was checked here)
+    accepts_question = True  # fetch passes Decision.online_question (the gatekeeper's verdict), see search()
 
     def __init__(self, cfg: dict, store=None, ask=ask_openai, suitable=suitable_with_model, now=time.time, candidates=None):
         self.cfg = cfg
@@ -167,12 +171,16 @@ class OnlineAIProvider:
         if self.store is not None and hasattr(self.store, "record_online"):
             self.store.record_online(lang, term, self.model, outcome, usage or {}, now=self.now())
 
-    def search(self, query: str, lang: str):
+    def search(self, query: str, lang: str, question: str = ""):
+        """query: the checked search term. question: the child's question, given only when privacy.check_question
+        passed it; it is then what is sent, logged and kept for review. The result's title stays the term."""
         from curiosity_pet.wiki import WikiResult
+
+        term, query = query, (question.strip() or query)
 
         lang = "zh" if lang == "zh" else "en"
         key = api_key(self.cfg)
-        if not (self.cfg.get("enabled") is True and self.model and key and query.strip()):
+        if not (self.cfg.get("enabled") is True and self.model and key and term.strip()):
             return []
         if self.store is not None and hasattr(self.store, "online_count_today") and \
                 self.store.online_count_today(now=self.now()) >= self.cap:
@@ -190,7 +198,7 @@ class OnlineAIProvider:
             why = "unsuitable"
         if why is not None:
             self._record(lang, query, f"declined:{why}", usage)
-            return [WikiResult(title=query, text=DECLINED[lang], url=DECLINED_URL, host=HOST)]
+            return [WikiResult(title=term, text=DECLINED[lang], url=DECLINED_URL, host=HOST)]
         self._record(lang, query, "used", usage)
         try:
             if self.candidates is None:
@@ -201,4 +209,4 @@ class OnlineAIProvider:
         except OSError as e:
             log.warning("online answer not kept for review: %s", type(e).__name__)
         tag = hashlib.sha1(f"{lang}:{query}".encode()).hexdigest()[:12]
-        return [WikiResult(title=query, text=text, url=f"{URL_PREFIX}{self.model}:{tag}", host=HOST)]
+        return [WikiResult(title=term, text=text, url=f"{URL_PREFIX}{self.model}:{tag}", host=HOST)]

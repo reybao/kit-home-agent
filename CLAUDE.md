@@ -13,6 +13,9 @@ Read this file before starting any work. The rules in this file take precedence 
    The only exception (confirmed by the parent 2026-10-24): for **general-knowledge questions** the local knowledge base misses, a **topic search term**
    rewritten locally and checked by rules may be sent to Wikipedia (see "Online lookup"). The child's own words, recordings, conversation history, memory, any personal information,
    family information and mood are never sent out; the parent can turn this off at any time.
+   Amended by the parent 2026-12-02 for the online AI fallback only (off by default): the question itself may be sent in place of
+   its search term when the rule-based gatekeeper `privacy.check_question` passes it (every search-term rule, plus: it adds
+   nothing to the checked term except question words). Anything personal fails the gate and only the term is sent. Wikipedia still gets the term only.
    A second exception (confirmed by the parent 2026-10-24): when the child asks the pet to call or tell a parent, and
    confirms when the pet asks, a message with fixed content ("宝宝想找爸爸", time, device) goes by Telegram to the parent(s)
    she named (call_parent.py). Her own words are not included unless the parent sets settings.json

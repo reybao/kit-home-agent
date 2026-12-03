@@ -168,3 +168,53 @@ def test_general_words_that_contain_family_words_pass():
     assert looks_like_knowledge_question("Why do kids lose their baby teeth?")
     assert not looks_like_knowledge_question("我朋友为什么不理我?")
     assert not looks_like_knowledge_question("Why does the baby cry?")
+
+
+# ---------- gatekeeper for a whole question sent to the online AI ----------
+
+from curiosity_pet.privacy import check_question  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    "question,term",
+    [
+        ("金毛犬为什么会掉毛？", "金毛犬 掉毛"),
+        ("火山是怎么喷发的?", "火山 喷发"),
+        ("蓝鲸有多大?", "蓝鲸"),
+        ("Why do golden retrievers shed?", "golden retriever shed"),
+        ("How do volcanoes erupt?", "volcano erupt"),
+        ("恐龙为什么会 extinct 呢?", "恐龙 extinct"),
+    ],
+)
+def test_a_question_that_only_adds_question_words_may_be_sent(question, term):
+    assert check_question(question, term) == (True, "")
+
+
+@pytest.mark.parametrize(
+    "question,term",
+    [
+        ("小美家的金毛犬为什么会掉毛？", "金毛犬 掉毛"),  # a name the parent never listed
+        ("Why does Lily's golden retriever shed?", "golden retriever shed"),
+        ("金毛犬和小明谁跑得快?", "金毛犬 跑"),
+        ("我家的金毛犬为什么会掉毛？", "金毛犬 掉毛"),  # first person
+        ("Why can I see the moon in the daytime?", "moon daytime"),
+        ("妈妈的金毛犬为什么会掉毛？", "金毛犬 掉毛"),  # family
+        ("昨天公园里的金毛犬为什么掉毛？", "金毛犬 掉毛"),  # time and place of her day
+        ("学校的金毛犬为什么掉毛?", "金毛犬 掉毛"),
+        ("蓝鲸住在北京路5号吗?", "蓝鲸"),
+        ("金毛犬为什么让人难过?", "金毛犬"),  # feelings
+        ("金毛犬的秘密是什么?", "金毛犬"),
+        ("我想知道火山为什么喷发", "火山 喷发"),  # a lead-in: the term is sent instead
+        ("金毛犬会掉毛。", "金毛犬 掉毛"),  # not a question
+        ("金毛犬为什么会掉毛？", "弟弟 金毛犬"),  # the term itself fails
+        ("金毛犬为什么会掉毛？", ""),
+        ("你的毛为什么会掉?", "毛"),  # about the pet
+    ],
+)
+def test_a_question_with_anything_personal_or_new_stays_home(question, term):
+    assert check_question(question, term)[0] is False
+
+
+def test_question_gate_uses_the_parents_names_and_blocked_words():
+    assert check_question("豆豆为什么会掉毛?", "豆豆 掉毛", family_terms=["豆豆"])[0] is False
+    assert check_question("金毛犬为什么会掉毛?", "金毛犬 掉毛", blacklist=["掉毛"])[0] is False

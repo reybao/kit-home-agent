@@ -1,4 +1,4 @@
-"""Online AI fallback (online.py): off by default, sends only the checked search term, checks the answer locally,
+"""Online AI fallback (online.py): off by default, sends the gated question or else the checked search term, checks the answer locally,
 says where it came from, logs every call locally, and keeps a daily cap."""
 
 import time
@@ -188,3 +188,46 @@ def test_ordinary_science_words_are_not_declined():
     text = "When your fingers stay in water, tiny blood vessels under the skin get narrower."
     assert online.problem(text, "en") is None
     assert online.problem("Many people were hurt and there was blood everywhere.", "en") == "sensitive"
+
+
+def test_the_question_is_sent_only_when_the_gatekeeper_passed_it(tmp_path):
+    ask = FakeAsk()
+    p, store = provider(tmp_path, ask=ask, cfg={**CFG, "daily_cap": 5})
+    [r] = p.search("金毛犬 掉毛", "zh", question="金毛犬为什么会掉毛？")
+    assert ask.calls[-1][0] == "金毛犬为什么会掉毛？"  # what left the machine
+    assert r.title == "金毛犬 掉毛"  # the source line still shows the term
+    p.search("金毛犬 掉毛", "zh")  # no question given: the term, as before
+    assert ask.calls[-1][0] == "金毛犬 掉毛"
+    sent = [row[0] for row in store.db.execute("SELECT query FROM online_log ORDER BY id")]
+    assert sent == ["金毛犬为什么会掉毛？", "金毛犬 掉毛"]  # the log shows exactly what was sent
+
+
+def test_decision_carries_the_question_only_past_the_gate():
+    def rewrite(question, lang):
+        return {"kind": "knowledge", "topic": "animals", "query": "金毛犬 掉毛"}
+
+    r = Researcher(store=None, enabled=True, contact="pet@example.org", rewrite=rewrite,
+                   search=lambda q, lang, contact=None: None)
+    assert r.decide("金毛犬为什么会掉毛？", "zh").online_question == "金毛犬为什么会掉毛？"
+    d = r.decide("小美家的金毛犬为什么会掉毛？", "zh")
+    assert d.go and d.query == "金毛犬 掉毛" and d.online_question == ""  # the name stays home; the term still goes
+
+
+def test_fetch_hands_the_question_to_the_online_provider_only(tmp_path):
+    ask = FakeAsk()
+    p, _ = provider(tmp_path, ask=ask)
+    seen = []
+
+    class Wiki:
+        name, local, ranked = "wiki", False, True
+
+        def search(self, query, lang):
+            seen.append(query)
+            return []
+
+    r = Researcher(store=None, enabled=True, contact="pet@example.org", rewrite=lambda q, lang: {})
+    r.providers = [Wiki(), p]
+    d = lookup.Decision(True, "", query="金毛犬 掉毛", topic="animals", kind="knowledge", online_question="金毛犬为什么会掉毛？")
+    assert r.fetch(d, "zh").url.startswith(online.URL_PREFIX)
+    assert seen == ["金毛犬 掉毛"]  # Wikipedia still gets the term only
+    assert ask.calls[-1][0] == "金毛犬为什么会掉毛？"

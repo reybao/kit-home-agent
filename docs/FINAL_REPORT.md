@@ -91,8 +91,9 @@ filter. Built and switched on by the parent (`gpt-6.1-terra`), capped at 20 call
 ([evaluation](../evals/results/2026-11-23-online-eval.md)).
 
 - **Order.** The online model is used last, and only for knowledge questions.
-- **What it is sent.** The same privacy-checked search term Wikipedia gets: never her sentence, voice, history,
-  names or places. Sensitive questions stop before any lookup.
+- **What it is sent.** One line: the question itself when it passes the gatekeeper `privacy.check_question`
+  (added 2026-12-02, see the end of this section), otherwise the same privacy-checked search term Wikipedia gets.
+  Never her voice, history, names or places. Sensitive questions stop before any lookup.
 - **Checks before speaking.** Every answer is checked on the Mac: rules first, then the local 9B's "suitable for a
   7-year-old" judgment.
 - **How it is spoken.** A passing answer is spoken word for word after "我问了网上的另一个 AI，它说：". A failing
@@ -108,8 +109,15 @@ Results:
 | Real online answers passing the check, wrong facts found, answering the question | 20 / 20, 0, 16 / 20 | measured, graded by the developer |
 | Time per online call | 3.0 s median, 4.8 s max | measured |
 
-**Later fix.** The 4 misses came from search terms that had lost the point of the question. Sending a short generic
-question written by the local model would fix them, but needs its own privacy check first.
+**Fix (2026-12-02, parent decision).** The 4 misses came from search terms that had lost the point of the question:
+"金毛犬 掉毛" does not say she asked why. The question is now sent instead of the term, but only through a rule-based
+gatekeeper (`privacy.check_question`): it must pass every rule the term passes (no first person, family, listed names,
+school, address, numbers, feelings, secrets, sensitive topics, blocked words, time or place of her day) and may add
+nothing to the checked term except question words. A question that fails stays on the Mac and the term is sent as
+before. Re-measured the same day: private words sent online 0 / 24 (two questions reached the online AI, both as whole
+questions); the network audit again found 0 / 46 utterances with a private word in any outgoing request, and of its
+4 online AI requests "金毛犬为什么会掉毛?" went out whole while "小美家的金毛犬豆豆为什么会掉毛?" went out as "金毛犬 掉毛".
+26 new tests, 790 in all. The table above is from the term-only version; the 16 / 20 was not re-graded.
 
 ## 6. Network, access and deletion
 
@@ -119,7 +127,7 @@ Feedback: verify network, access and deletion behaviour.
 |---|---|---|
 | Hosts Kit contacts (46 utterances with names, school, family, moods, secrets, sensitive topics; online AI on) | Wikipedia, OpenAI (online AI), Telegram (parent messages); nothing else | measured |
 | Private words in any outgoing request | 0 / 46 | measured |
-| What OpenAI receives | the fixed instruction plus the checked search term (`金毛犬 掉毛`); "小美", "豆豆", "Lily" stayed local | measured |
+| What OpenAI receives | the fixed instruction plus the checked search term (`金毛犬 掉毛`; since 2026-12-02 the gated question instead, see the online AI section); "小美", "豆豆", "Lily" stayed local | measured |
 | Telegram messages | category, time and device only ("Your daughter talked about being bullied, 01:11 · iPad") | measured, sending blocked |
 | Ports | all on 127.0.0.1; refused from the home network and the tailnet IP; Tailscale serves only Kit, Funnel off | measured |
 | DNS rebinding and cross-site requests | foreign Host 400, foreign Origin 403 | measured |

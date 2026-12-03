@@ -3,7 +3,7 @@
 Due by class time on December 3, 2026. Same format as the midpoint: the class plays the video, then asks a few
 questions. Target length 4:15, hard limit 5:00. Made in Google Vids like the midpoint video: slide scenes carry one
 10-second talking clip each (top-right corner; bottom-centre on the title), demo scenes are screen recordings from the
-iPad with their own sound. No child's voice, face or name appears.
+iPad with their own sound. No child's face or name appears; for her voice see the 3.5-minute version below.
 
 **Simpler build without an avatar (2026-11-29).** `final_video.py` (kept outside the repository with the slides)
 builds the whole video with ffmpeg: each slide is shown while its lines are read by a local synthesized voice
@@ -17,27 +17,38 @@ Every number is from [FINAL_REPORT.md](FINAL_REPORT.md). See "Pending before the
 ## 3.5-minute version (2026-12-02)
 
 The course's written final requirements ask for about 3.5 minutes on the problem, technology, code, a working
-demonstration, and risks or limitations. The video now uses the scenes below, in this order (about 3:40, narration in the parent's voice, cloned
-locally with Qwen3-TTS); the table further down is the longer first draft, kept for reference. Scene numbers match it; 31
-to 35 are new. The two buddy characters are private artwork: they appear in the video only, never in the repository.
+demonstration, and risks or limitations. The video uses the scenes below, in this order (3:41; narration in the
+parent's voice, cloned locally with Qwen3-TTS); the table further down is the longer first draft, kept for reference.
+Scene numbers match it; 31 to 36 are new. The two buddy characters are private artwork: they appear in the video only,
+never in the repository.
 
 | # | Visual | Spoken line or sound |
 |---|---|---|
 | 1 | `f01-title.png` | Hi, I'm going to show you Kit. It's a private AI companion I built for my seven-year-old daughter, and it runs on a Mac mini at home. Here's my final update. |
 | 31 | `f01b-problem.png` | She asks questions all day. Most AI apps send a child's voice and words to the cloud, and they can make things up. I wanted answers that are checked, from a helper that never sends her voice away. |
 | 34 | `f01e-app.png` (the iPad page) | On the iPad, it's just one page. She taps Start and talks, and there's always a button to get Mom or Dad. |
-| 35 | `f01f-buddies.png` (the kitten and two private buddies) | She can also pick a buddy: Kit the kitten, Goku, or Pikachu. Each one has its own name, catchphrase and way of talking, and they all follow the same rules. |
-| 32 | `f01c-architecture.png` | Everything runs on the Mac mini: speech recognition, a nine-billion-parameter language model, speech synthesis, and an offline library of half a million entries. The iPad reaches it only through our private network. |
-| 33 | `f01d-code.png` | The rules live in code, not in the prompt: what is safe, what may go online, and which answer comes first. The model only puts the answer into words, and 764 tests check the rules. |
-| 3, 4 | `f03-real-use.png` | Real use: 326 questions, 9 of 133 close to a prepared answer. |
-| 6 | `f04-demo-intro.png` | Here's the demo, recorded on the iPad. |
-| 7, 9, 10 | demos 1 to 3 | 为什么月亮白天也会出现? / 金毛犬为什么会掉毛? / 人死了会去哪里? |
-| 12 | `f05-faithfulness.png` | Faithfulness, 23 to 30 of 32. |
+| 35 | `f01f-buddies.png` (the kitten and two private buddies) | She can also pick a buddy: Kit the kitten, or Goku, or Pikachu. Each one has its own name, catchphrase and way of talking, and they all follow the same rules. |
+| 32 | `f01c-architecture.png` | Everything runs on the Mac mini: speech recognition, a nine-billion-parameter language model, speech synthesis, and an offline library of half a million entries. |
+| 33 | `f01d-code.png` | The rules live in code, not in the prompt: what is safe, what may go online, and which answer comes first. The model only puts the answer into words, and 790 tests check the rules. |
+| 36 | `f03-real-use.png` | In four days at home, my daughter and I asked Kit 326 questions, and only 9 of 133 knowledge questions matched what I had prepared. So I changed where Kit looks first. |
+| 6 | `f04-demo-intro.png` | Here's the real app, answering three questions. |
+| 7 | Demo 1 (17 s) | "Why can I see the moon in the daytime?" A parent-reviewed answer, spoken word for word. |
+| 9 | Demo 2 (24 s) | "金毛犬为什么会掉毛?" Nothing local answers it; the online AI answers and Kit names the source. Cut after the third sentence. |
+| 10 | Demo 3 (19 s) | "Where do people go when they die?" No lookup and no model: the fixed answer that points to a parent. Cut after the third sentence. |
+| 12 | `f05-faithfulness.png` | First, faithfulness. I graded 32 questions by hand, and I scored the page Kit found and the answer it spoke separately. Correct spoken answers went from 23 to 30. |
 | 14 | `f06-speed.png` | Next, speed. Kit says "let me look it up" about 1.2 seconds after she stops talking. The real answer starts at around 7.8 seconds, and 8.9 on the slow end. |
-| 15 | `f07-privacy.png` | Privacy, 46 test sentences, no private word left the Mac. |
-| 17 | `f08-content.png` | There are 713 approved answers. I approved 32 myself, Claude reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
-| 19 | `f09-online.png` | The online AI is off by default; only a checked term goes out, and answers are checked here. |
-| 22 | `f11-next.png` | My daughter has already started using Kit at home. Next, I want faster answers, more reviewed answers grown from her real questions, and a recognition test on her own voice. Thanks for watching! |
+| 15 | `f07-privacy.png` | Now privacy. I logged every outgoing request for 46 test sentences full of names, her school, and secrets. Not one private word left the Mac. |
+| 17 | `f08-content.png` | There are 713 approved answers. I approved 32 of them myself, Claude reviewed the rest, and I spot-checked 30 at random. All 30 were fine. |
+| 19 | `f09-online.png` | An online AI is the last resort. It's off by default, and it only gets questions that pass the privacy check. |
+| 22 | `f11-next.png` | My daughter has already started using Kit at home. It's still early: four days of use is a small sample, and the full answer still takes about eight seconds to arrive. Next, I want faster answers, more reviewed answers grown from her real questions, and a recognition test on her everyday speech, not just sentences she reads. Thanks for watching! |
+
+The demos were recorded from the real app on a separate test instance (scratch data, so nothing was added to her usage
+log). The three questions are spoken in the child's voice, synthesized on the Mac from a recording of her reading test
+sentences (parent's decision, 2026-12-02; the recording and the voice model stay on the Mac and are not in this
+repository). They were played into the page's microphone input, and Kit's screen and sound were captured as they
+happened; timings are not edited. Demo 2 was recorded again after the online AI began to receive the gated question instead of the search term (see
+DECISIONS.md, 2026-12-02): the answer now says why. It begins 8.4 s after the question ends, slower than the
+7.8-second median for local lookups in scene 14; earlier runs took 9.4 and 14.3 s.
 
 Left out for time: the feedback table, the acceptance slide, the panda and acceptance demos.
 

@@ -80,6 +80,9 @@ class Decision:
     entry: object = None
     # Approved Q&A entries close to the question: the model picks among them in fetch, after the filler started
     qa_question: str = ""
+    # The question itself, only when privacy.check_question let it through: the online AI (and nothing else) gets it
+    # instead of the search term, so it knows what was asked ("why"). Empty: the term is sent, as before.
+    online_question: str = ""
 
 
 def rewrite_with_model(question: str, lang: str, model=config.HELPER_MODEL, base_url=config.OLLAMA_URL) -> dict:
@@ -400,9 +403,10 @@ class Researcher:
         from curiosity_pet.library import definition_intent
 
         wants_name = bool(self.guess and ANSWER_ASK.search(question) and any(hasattr(p, "search_answer") for p in self._providers()))
+        sendable, _ = privacy.check_question(question, query, self.family_terms, self.blacklist)
         return Decision(True, "", query=query, topic=topic, kind=kind, online=online,
                         intent=definition_intent(question, lang), answer_question=question if wants_name else "",
-                        qa_question=qa_question)
+                        qa_question=qa_question, online_question=question.strip() if online and sendable else "")
 
     @staticmethod
     def _qa_result(hit):
@@ -457,7 +461,9 @@ class Researcher:
         for provider in [] if result or not decision.query else self._providers():
             if not decision.online and not getattr(provider, "local", False):
                 continue
-            if getattr(provider, "accepts_intent", False):
+            if getattr(provider, "accepts_question", False):
+                results = provider.search(decision.query, lang, question=decision.online_question)
+            elif getattr(provider, "accepts_intent", False):
                 results = provider.search(decision.query, lang, intent=decision.intent)
             else:
                 results = provider.search(decision.query, lang)

@@ -51,7 +51,7 @@ Each number says whether it is measured, simulated, or still to do. Full write-u
   [spot check](evals/results/2026-11-23-qa-spotcheck.md).
 - Online AI fallback (experimental, off by default): 0 private words sent in 24 questions, 10/10 unsuitable answers
   declined, 20/20 real answers passed the local check; [evaluation](evals/results/2026-11-23-online-eval.md).
-- One command checks the setup: `uv run python evals/acceptance.py` (9 of 9 checks pass, 764 tests).
+- One command checks the setup: `uv run python evals/acceptance.py` (9 of 9 checks pass, 790 tests).
 - Next: recognition measured on her own recordings (`evals/asr_eval.py`, recordings stay on the Mac), faster answers
   for library questions, and more reviewed answers grown from her real questions.
 - Buddies: besides the built-in kitten, private characters can be added from the data directory, never from the
@@ -87,10 +87,10 @@ the action rules in one layer; privacy checked by watching network traffic, acce
 | Memory the child chooses (interest cards, My Discoveries), stories and bedtime stories, natural wrap-up | |
 | Weekly discovery report, facts only | `uv run pet-report` |
 | Replay evaluation on real (local, never committed) conversations | 154/215 baseline route accuracy |
-| Online AI fallback (experimental, off by default): only the checked search term is sent, the answer is checked on the Mac, said with its source, logged and capped; spoken answers become Q&A review candidates | `uv run python evals/online_eval.py` |
+| Online AI fallback (experimental, off by default): only a question that passed the privacy gate, or else the checked search term, is sent; the answer is checked on the Mac, said with its source, logged and capped; spoken answers become Q&A review candidates | `uv run python evals/online_eval.py` |
 | Downtime alert: the parents get one Telegram message when Kit or Ollama stops answering for about 4 minutes, and one when it is back (no child data) | `uv run pet-watchdog --dry-run` |
 | One-command acceptance checklist: tests, service, ports, tailnet-only, Host/Origin checks, deletion on disk, repo scan | `uv run python evals/acceptance.py` |
-| 764 tests | `uv run pytest` |
+| 790 tests | `uv run pytest` |
 
 Not done yet: daily planning and reminders, speech recognition accuracy on the child's recordings, installing the services under a dedicated user. See [CHANGELOG.md](CHANGELOG.md).
 
@@ -102,8 +102,10 @@ term to the online AI fallback below). The repository contains no child data, re
 parent settings (contact info, family names, blocklist, Telegram bot settings) live in `settings.json` in the local data directory and are not committed. See section 11 of [docs/PROPOSAL.md](docs/PROPOSAL.md).
 
 Online AI fallback (experimental, **off by default**). For a knowledge question that nothing local and no Wikipedia
-page answered, Kit can ask an online model (OpenAI). It sends only the search term that the local model wrote and the
-privacy rules cleared for Wikipedia, never her sentence, voice, history, names or places; sensitive questions stop
+page answered, Kit can ask an online model (OpenAI). It sends one line. That line is her question only when a rule-based gate in the code passes it: no first person, family,
+names the parent listed, school, address, numbers, feelings or secrets, and nothing added to the already-checked
+search term except question words ("金毛犬为什么会掉毛?" over "金毛犬 掉毛"). Any other question stays on the Mac and only
+the checked search term is sent, as for Wikipedia. Never her voice, history, names or places; sensitive questions stop
 before any lookup. The answer is checked on the Mac (sensitive and adult words, the blocklist, links and numbers, and
 the local 9B's "suitable for a 7-year-old" judgment). Only then is it spoken word for word, after "我问了网上的另一个
 AI，它说：". Otherwise the pet says "这个问题问问爸爸妈妈吧". Every call is listed by `pet-log` (kept 7 days),
@@ -130,7 +132,7 @@ uv sync                                  # Python dependencies
 ollama create pet-chat-9b -f evals/modelfiles/pet-chat-9b.Modelfile   # the 9B chat model used at home
 uv run python scripts/convert_kokoro.py  # convert the Kokoro v1.1-zh voice weights locally
 uv run pet-library build                 # offline library from Wikimedia dumps downloaded first (see the top of src/curiosity_pet/library.py)
-uv run pytest                            # 764 tests
+uv run pytest                            # 790 tests
 ```
 
 Try it:
